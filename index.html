@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RESCUEMAP &amp; SOS BEACON — Kiến trúc tổng thể</title>
+<style>
+:root{color-scheme:light;--bg:#f8fafc;--paper:#fff;--soft:#eef3f7;--ink:#142333;--muted:#506174;--line:#d8e2ea;--dots:#cbd7e1;--accent:#176b55;--on:#fff;--blue:#245f9f;--amber:#895010;--red:#a73540;--violet:#635292;--teal:#236b74;--shadow:0 1px 2px #172d4010,0 8px 24px #172d400a;--ease:cubic-bezier(.22,1,.36,1)}
+[data-theme=dark]{color-scheme:dark;--bg:#0b1120;--paper:#121c2d;--soft:#1a273c;--ink:#edf4ff;--muted:#adbed3;--line:#33435b;--dots:#283950;--accent:#a7e4c7;--on:#0b2019;--blue:#8abaff;--amber:#ffca8d;--red:#ff989f;--violet:#c4b1ff;--teal:#86d2dd;--shadow:0 1px 2px #0003}
+*{box-sizing:border-box}html,body{margin:0;overflow:hidden}body{font:14px/1.5 'Segoe UI',system-ui,sans-serif;color:var(--ink);background:var(--bg)}button,input{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}button[disabled]{cursor:default} [hidden]{display:none!important}
+.app{height:100vh;height:100dvh;display:grid;grid-template-rows:54px minmax(0,1fr);overflow:hidden}.top{z-index:5;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--paper);border-bottom:1px solid var(--line);min-width:0}.brand{display:flex;align-items:center;gap:8px;flex:none;font-size:12px;font-weight:600}.mark{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--accent);color:var(--on)}.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.tools{margin-left:auto;min-width:0;display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:thin;padding:4px}.group{display:flex;gap:4px;align-items:center;flex:none}.group+.group{border-left:1px solid var(--line);padding-left:8px;margin-left:4px}.button{white-space:nowrap;flex-shrink:0;min-height:32px;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:0 8px;font-size:12px;color:var(--muted);transition:background-color .16s,color .16s}.button:hover,.button[aria-pressed=true]{color:var(--ink);background:var(--soft)}.search{width:136px;min-height:32px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px;font-size:12px}.search::placeholder{color:var(--muted)}
+.sky-toggle{position:relative;width:74px;height:34px;border:0;border-radius:18px;padding:0;overflow:hidden;flex:none;background:linear-gradient(135deg,#38bdf8,#93c5fd);isolation:isolate}.sky-toggle::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,#0f172a,#1e293b);opacity:0;transition:opacity .45s}.sky-toggle[aria-checked=true]::before{opacity:1}.sky-track{position:absolute;inset:0}.sky-orb{position:absolute;z-index:2;left:3px;top:3px;width:28px;height:28px;border-radius:50%;background:#facc15;box-shadow:0 0 10px #facc1570;transition:transform .45s cubic-bezier(.34,1.56,.64,1),background-color .3s}.sky-toggle[aria-checked=true] .sky-orb{transform:translateX(40px);background:#fde68a;box-shadow:0 0 8px #fde68a50}.moon-cut{position:absolute;inset:-2px 4px 0 auto;width:24px;height:26px;border-radius:50%;background:#1e293b;opacity:0;transform:translateX(3px);transition:opacity .2s}.sky-toggle[aria-checked=true] .moon-cut{opacity:1}.cloud{position:absolute;right:7px;top:14px;width:19px;height:8px;border-radius:9px;background:#fff;transition:transform .45s cubic-bezier(.34,1.56,.64,1),background-color .25s}.cloud:before,.cloud:after{content:'';position:absolute;bottom:2px;border-radius:50%;background:inherit}.cloud:before{width:9px;height:9px;left:3px}.cloud:after{width:7px;height:7px;right:2px}.sky-toggle[aria-checked=true] .cloud{transform:translateX(-39px);background:#475569}.stars{position:absolute;left:9px;top:8px;width:3px;height:3px;border-radius:50%;background:#fff;opacity:0;box-shadow:11px 10px #fde68a,22px 1px #fff,-1px 14px #fff}.sky-toggle[aria-checked=true] .stars{opacity:1;animation:twinkle 2s ease-in-out infinite alternate}@keyframes twinkle{to{opacity:.4}}
+.workspace{min-width:0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 0;position:relative;overflow:hidden}.workspace.inspecting{grid-template-columns:minmax(0,1fr) 380px}.map{min-width:0;min-height:0;position:relative;container-type:inline-size;background:radial-gradient(var(--dots) .85px,transparent 1px) 0 0/20px 20px var(--bg)}.viewport{position:absolute;inset:0;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;scroll-padding:16px 16px 76px}.stage{min-height:100%;display:flex;flex-direction:column;align-items:flex-start;padding:20px 16px 76px}.canvas{width:clamp(288px,calc(100cqw - 32px),1600px);position:relative;flex:none;margin-inline:auto}.stage.overview .canvas{margin-block:auto}.wires{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:hidden}.wires path{fill:none;stroke:var(--wire);stroke-width:1.5;opacity:.65;vector-effect:non-scaling-stroke}.wires .signal{stroke-dasharray:4 4}.root-wrap{display:flex;justify-content:center;margin-bottom:44px}.root-card,.node{position:relative;z-index:2;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);color:var(--ink);text-align:left;transition:border-color .16s,background-color .16s}.root-card:hover,.node:hover{border-color:var(--branch,var(--accent))}.root-card{width:min(488px,100%);text-align:center;padding:16px 20px;border-top:3px solid var(--accent)}.root-card span,.node span{display:block}.root-label,.node-id{color:var(--branch,var(--accent));font:12px/1.4 ui-monospace,Consolas,monospace}.root-title{font-size:clamp(18px,3cqw,24px);line-height:1.25;font-weight:600;margin:4px 0}.root-sub{font-size:13px;color:var(--muted)}.branches{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;align-items:start}.mode-vertical .branches{grid-template-columns:1fr;max-width:820px;margin:auto}.mode-grid .branches{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1120px;margin:auto}.branch-wrap{min-width:0}.node{display:grid;width:100%;min-width:0;gap:4px;padding:10px 12px;border-left:3px solid var(--branch);overflow-wrap:anywhere}.branch-wrap>.node{min-height:116px;align-content:start;padding:12px}.node-head{display:flex!important;align-items:center;justify-content:space-between;gap:4px}.arrow{width:10px;height:10px;flex:none;clip-path:polygon(18% 0,100% 50%,18% 100%);background:var(--branch);transition:transform .22s var(--ease)}.node[aria-expanded=true] .arrow{transform:rotate(90deg)}.node-title{font-size:14px;line-height:1.32;font-weight:600}.node-desc{font-size:12px;line-height:1.36;color:var(--muted)}.node.selected,.root-card.selected{background:var(--soft);outline:2px solid var(--branch,var(--accent));outline-offset:1px}.node.match{box-shadow:inset 0 0 0 2px var(--branch)}.focus-dim{opacity:.42}.children{display:flex;flex-direction:column;gap:8px;margin:12px 0 0 12px;padding:0 2px 4px 8px;min-width:0}.children:not([hidden]){animation:reveal .2s var(--ease)}@keyframes reveal{from{opacity:.45}to{opacity:1}}.algorithm-list{max-height:62vh;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin;scroll-behavior:smooth;scroll-padding:4px;padding:3px 4px 4px 8px}.algorithm-list .children{margin-left:6px;padding-left:6px}
+.map-controls{position:absolute;z-index:3;left:16px;bottom:16px;display:flex;align-items:center;gap:4px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--paper);box-shadow:var(--shadow)}.map-controls .button{min-width:30px}.zoom-value{min-width:42px;text-align:center;color:var(--muted);font:12px ui-monospace,monospace}.summary{margin:0 4px;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}.map-credit{position:absolute;right:84px;bottom:20px;color:var(--muted);font-size:10px;pointer-events:none}.map-credit a{color:inherit;pointer-events:auto}
+.drawer{width:380px;min-height:0;display:flex;flex-direction:column;z-index:4;background:var(--paper);border-left:1px solid var(--line);transform:translateX(100%);visibility:hidden;transition:transform .28s var(--ease),visibility .28s}.inspecting .drawer{transform:none;visibility:visible}.drawer-head{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;padding:16px 20px;border-bottom:1px solid var(--line)}.drawer-kicker{font:12px/1.5 ui-monospace,monospace;color:var(--accent);align-self:center}.drawer-head h2{grid-column:1/-1;margin:8px 0 4px;font-size:21px;line-height:1.28;font-weight:600;overflow-wrap:anywhere}.drawer-head p{grid-column:1/-1;margin:0;color:var(--muted);font-size:13px}.drawer-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:4px 20px 84px}.inspector-section{padding:16px 0;border-bottom:1px solid var(--line)}.inspector-section:last-child{border:0}.inspector-section h3{font-size:14px;margin:0 0 8px;font-weight:600}.inspector-section p,.inspector-section ul{margin:0;color:var(--muted);overflow-wrap:anywhere}.inspector-section ul{padding-left:20px}.inspector-section li+li{margin-top:6px}.formula{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0 0;font:12px/1.65 ui-monospace,Consolas,monospace}.related{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.related button{white-space:normal;text-align:left}.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.chat-launch{position:fixed;z-index:6;right:20px;bottom:16px;width:52px;height:52px;border:0;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on);box-shadow:var(--shadow)}.chat-launch .icon{width:23px;height:23px}.chat-panel{position:fixed;z-index:7;right:20px;bottom:76px;width:min(360px,calc(100vw - 24px));height:min(480px,calc(100dvh - 96px));display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px #0b112030;overflow:hidden;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .18s,visibility .18s,transform .18s}.chat-panel.open{opacity:1;visibility:visible;transform:none}.chat-head{display:flex;align-items:flex-start;gap:4px;padding:12px;border-bottom:1px solid var(--line)}.chat-head-main{flex:1}.chat-title{font-size:13px;font-weight:600}.chat-sub{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:11px}.ready-dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}.chat-body{flex:1;min-height:0;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:13px}.chat-intro{margin:0;color:var(--muted)}.quick-list{display:grid;gap:4px}.quick-list button{white-space:normal;text-align:left}.message{max-width:96%;padding:8px 10px;border-radius:8px;background:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere;align-self:flex-start}.message.user{align-self:flex-end;background:color-mix(in srgb,var(--accent) 15%,var(--paper))}.message-actions{padding:4px 0;align-self:flex-start;background:none;border:0;color:var(--accent);text-align:left;text-decoration:underline}.chat-form{display:flex;gap:8px;padding:8px;border-top:1px solid var(--line)}.chat-input{min-width:0;flex:1;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}.chat-send{background:var(--accent);color:var(--on)}
+@container (max-width:1100px){.branches{column-gap:8px}.branches>.branch-wrap>.node{min-height:96px;padding:8px}.node-title{font-size:13px}.node-desc{font-size:12px}}
+@container (max-width:760px){.branches{grid-template-columns:repeat(3,minmax(0,1fr));padding-left:12px}.branches>.branch-wrap>.node{min-height:84px}}
+@container (max-width:530px){.branches,.mode-grid .branches{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}.root-wrap{margin-bottom:28px}.root-card{padding:12px}.map-credit{display:none}}
+.mode-vertical .branches,.mode-grid .branches{padding-left:12px}.children .node{min-height:0;padding:8px}.children .node-title{font-size:13px}.children .node-desc{font-size:12px}
+@media(max-width:850px){.brand span:not(.mark){display:none}.top{gap:8px;padding:0 8px}.workspace.inspecting{grid-template-columns:minmax(0,1fr) 0}.drawer{position:absolute;inset:0 0 0 auto;width:min(380px,92vw);box-shadow:-8px 0 28px #0b112025}.chat-launch{right:12px;bottom:12px}.chat-panel{right:12px;bottom:72px}.map-controls{left:8px;bottom:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <div class="brand"><span class="mark" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 21s7-4.2 7-10V5l-7-3-7 3v6c0 5.8 7 10 7 10Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></span><span>RESCUEMAP &amp; SOS BEACON</span></div>
+  <nav class="tools" aria-label="Công cụ sơ đồ">
+    <div class="group"><button class="button" id="collapse">Thu gọn</button><button class="button" id="expand">Mở rộng</button></div>
+    <div class="group"><button class="button" data-mode="horizontal" aria-pressed="true">Ngang</button><button class="button" data-mode="vertical" aria-pressed="false">Dọc</button><button class="button" data-mode="grid" aria-pressed="false">Thẻ</button><button class="button" id="focus" aria-pressed="false">Tập trung</button></div>
+    <div class="group"><input id="search" class="search" type="search" placeholder="Tìm TT1, LoRa…" aria-label="Tìm trong sơ đồ"><button class="button" id="fit">Căn giữa</button></div>
+  </nav>
+  <button class="sky-toggle" id="theme" role="switch" aria-checked="false" aria-label="Giao diện tối" title="Chuyển sáng / tối"><span class="sky-track"><span class="stars"></span><span class="cloud"></span></span><span class="sky-orb"><span class="moon-cut"></span></span></button>
+</header>
+<main class="workspace" id="workspace">
+  <section class="map" aria-label="Sơ đồ kiến trúc tương tác">
+    <div class="viewport" id="viewport" tabindex="0" aria-label="Vùng cuộn sơ đồ"><div class="stage overview" id="stage"><div class="canvas" id="canvas">
+      <svg class="wires" id="wires" aria-hidden="true"></svg>
+      <div class="root-wrap"><button class="root-card" id="root" aria-controls="branches drawer"><span class="root-label">Kiến trúc hệ thống</span><span class="root-title">RESCUEMAP &amp; SOS BEACON</span><span class="root-sub">Hệ thống cứu hộ, cứu nạn thiên tai đa tầng — Mô hình “Vừa Dân – Vừa Cơ quan”</span></button></div>
+      <div class="branches" id="branches"></div>
+    </div></div></div>
+    <div class="map-controls" aria-label="Thu phóng"><button class="button" id="zoomOut" aria-label="Thu nhỏ">−</button><output class="zoom-value" id="zoomValue">100%</output><button class="button" id="zoomIn" aria-label="Phóng to">+</button><button class="button" id="zoomReset" aria-label="Vừa khít" title="Vừa khít">⌗</button><span class="summary" id="summary" aria-live="polite">6 nhánh · 0 đang mở</span></div>
+    <div class="map-credit">Đối chiếu kientruc.md · Unslop by <a href="https://x.com/heydamir" target="_blank" rel="noreferrer">@heydamir</a> · CC BY 4.0</div><span class="sr-only" id="matches" role="status"></span>
+  </section>
+  <aside class="drawer" id="drawer" aria-labelledby="drawerTitle" aria-hidden="true" inert><header class="drawer-head"><div class="drawer-kicker" id="drawerKicker"></div><button id="drawerClose" class="button" aria-label="Đóng giải thích">✕</button><h2 id="drawerTitle"></h2><p id="drawerDesc"></p></header><div class="drawer-body" id="drawerBody" tabindex="0"></div></aside>
+</main>
+</div>
+<button class="chat-launch" id="chatLaunch" aria-label="Trợ lý AI Dự án" aria-expanded="false" aria-controls="chatPanel" title="Trợ lý AI Dự án"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.8 8.8 0 0 1-3.8-.8L4 20l1.2-3.3A7.1 7.1 0 0 1 4 12c0-4.2 3.6-7.5 8-7.5s8 2.8 8 7Z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg></button>
+<section class="chat-panel" id="chatPanel" aria-label="Trợ lý AI RescueMap" aria-hidden="true" inert><header class="chat-head"><div class="chat-head-main"><div class="chat-title">Trợ lý AI RescueMap</div><div class="chat-sub">Local Knowledge Base · <span class="ready-dot"></span> Offline Ready</div></div><button class="button" id="chatMin" aria-label="Thu nhỏ chatbot">−</button><button class="button" id="chatClose" aria-label="Đóng chatbot">×</button></header><div class="chat-body" id="chatBody"><p class="chat-intro">Hỏi về kiến trúc, thuật toán hoặc thiết bị. Widget tra cứu tài liệu nhúng, không gọi Ollama hay dịch vụ mạng.</p><div class="quick-list" id="quickList"></div></div><form class="chat-form" id="chatForm"><input class="chat-input" id="chatInput" placeholder="Nhập câu hỏi…" aria-label="Câu hỏi" maxlength="320"><button class="button chat-send">Gửi</button></form></section>
+<script>
+'use strict';
+// Each record provides both presentation copy and searchable technical notes.
+function item(title, desc, summary, technical, example, children = [], formula = '', color = '') {
+  return {title, desc, summary, technical, example, children, formula, color};
+}
+const architecture = item('RESCUEMAP & SOS BEACON', 'Hệ thống cứu hộ, cứu nạn thiên tai đa tầng',
+  'RescueMap giúp người dân gửi cầu cứu và giúp cán bộ địa phương chuyển tin đến đúng đơn vị, kể cả khi hạ tầng liên lạc bị gián đoạn.',
+  ['Ứng dụng và thiết bị gửi SOS qua HTTP, SMS hoặc LoRa tùy kết nối.', 'TT1 hỗ trợ tìm người mất GPS; TT2 lọc tin trùng và đánh giá rủi ro; TT3 đề xuất vùng nguy cơ sạt lở.', 'Cán bộ duyệt cảnh báo và chuyển ca tới cơ quan có thẩm quyền.'],
+  'Ví dụ minh họa: trong một trận lũ, xã có thể tiếp nhận tín hiệu từ Beacon, chuyển ca cứu hộ và cập nhật tiến độ cho người gửi.', [
+  item('Định vị & phân cấp', 'Cấp 1 – 2 – 3 – 3’',
+    'Hệ thống làm cầu nối giữa người dân và các đầu mối cứu hộ hiện hành, không thay thế tổng đài hay chỉ huy lực lượng.',
+    ['Định tuyến dữ liệu theo địa giới; chuyển tiếp sang Cấp 3’ theo luồng song song.', 'Cán bộ duyệt vùng trước khi ban hành. Hoàn thiện phần mềm V1 trước khi đo kiểm phần cứng V2.'],
+    'Một xã nhận SOS khi mất Internet; khi đường truyền phục hồi, dữ liệu được đồng bộ theo địa bàn.', [
+    item('Hạ tầng số bổ trợ', 'Tiếp nhận và chuyển tiếp',
+      'Đây là lớp nhận, sắp xếp và chuyển tin, không phải một cơ quan ứng cứu mới.',
+      ['Đầu mối hiện hành: 112, 113, 114, 115, Công an, UBND, Y tế và PCCC.', 'Bỏ quản lý quân số nội bộ NS01–NS03, WORKING và cây chỉ huy lực lượng.'],
+      'Một tin cầu cứu được chuẩn hóa trước khi chuyển cho đơn vị phụ trách địa bàn.'),
+    item('Bốn điểm nghẽn thực tế', 'Mất mạng · NO_GPS · tin trùng · thiếu cảnh báo',
+      'Trong thiên tai, người dân có thể không gửi được tin, không biết tọa độ hoặc không biết đường nào cần tránh. Trực ban cũng có thể nhận nhiều tin về cùng một vụ.',
+      ['Sập sóng di động và mất Internet diện rộng.', 'Thiết bị không bắt được GPS (NO_GPS).', 'Tin gửi lặp hoặc nhiều tin trùng hiện trường.', 'Thiếu bản đồ cảnh báo giúp người dân tránh vùng nguy hiểm.'],
+      'Khi một khu dân cư ngập và mất sóng, Beacon là kênh gửi dự phòng; cảnh báo đã lưu trước đó vẫn xem được ngoại tuyến.'),
+    item('Phân cấp dữ liệu', 'Quốc gia → Tỉnh → Xã · Cấp 3’ song song',
+      'Ba cấp quản lý dữ liệu từ toàn quốc tới địa phương. Cơ quan ứng cứu nhận tin song song, không nằm trong cây chỉ huy của hệ thống.',
+      ['Cấp 1 — Quốc gia/Trung ương: tổng hợp toàn quốc, giám sát liên vùng, phát cảnh báo vĩ mô.', 'Cấp 2 — Tỉnh/Thành phố: phân vùng theo province_code, duyệt vùng Xanh–Vàng–Đỏ, quản lý Cấp 3.', 'Cấp 3 — Phường/Xã/Đặc khu: trực ban theo commune_code, Offline-first, đồng bộ lại khi có mạng.', 'Cấp 3’ — 112, 113, 114, 115, Công an, UBND, Y tế, PCCC: nhận qua API/Webhook hoặc phiếu tóm tắt.'],
+      'Xã xử lý tin ban đầu, tỉnh xem vùng rủi ro của địa phương, quốc gia theo dõi diễn biến liên vùng.'),
+    item('Nguyên tắc vận hành', 'Cán bộ duyệt · V1 trước V2',
+      'Thuật toán đề xuất, cán bộ quyết định có ban hành cảnh báo hay không.',
+      ['Human-in-the-loop: cán bộ kiểm tra và duyệt ranh giới trước khi công bố.', 'Ổn định phần mềm V1 trước khi tích hợp và đo kiểm phần cứng V2.'],
+      'Vùng Đỏ do thuật toán đề xuất được so với thông tin hiện trường trước khi gửi cho người dân.')
+  ], '', 'blue'),
+  item('Phân hệ phần mềm', 'Android · Backend · PC',
+    'Điện thoại gửi SOS, máy chủ xử lý tin, còn máy tính giúp cán bộ xem bản đồ và theo dõi ca.',
+    ['Ba phân hệ dùng chung dữ liệu SOS, mã địa bàn và tiến độ.', 'Có trạm cục bộ để hỗ trợ tiếp nhận khi đường truyền diện rộng gián đoạn.'],
+    'Người dân gửi SOS từ Android; máy chủ đưa ca về xã; cán bộ chuyển tóm tắt tới cơ quan ứng cứu.', [
+    item('Ứng dụng dân sự Android', 'Kotlin · Jetpack Compose · Guest SOS',
+      'Người dân không cần đăng nhập mới được cầu cứu. Có thể gửi thông tin tối thiểu trước rồi bổ sung sau.',
+      ['Pha 1 gửi mức khẩn và tọa độ; pha 2 bổ sung 10 tình huống thực tế và ô Khác cùng client_event_id.', 'Chuyển APP_HTTP → APP_SMS nén dưới 160 ký tự → SOS Beacon.', 'UnsentForms lưu nháp/ảnh mã hóa ngoại tuyến và tự đồng bộ; bản đồ offline Canvas/OSM .mbtiles; GeofenceEngine Point-in-Polygon báo còi/rung; danh bạ Cấp 3’ lọc theo GPS và theo dõi 4 mốc.'],
+      'Khi mất Internet nhưng vẫn có sóng di động, ứng dụng dùng SMS và giữ nguyên mã sự kiện để tránh đếm trùng.'),
+    item('Máy chủ trung tâm', 'FastAPI · PostgreSQL · RBAC',
+      'Máy chủ giữ hồ sơ, chạy thuật toán và chuyển tin vào đúng hàng đợi xử lý.',
+      ['Tiếp nhận SOS hai pha, chạy TT1/TT2/TT3 và theo dõi 4 mốc.', 'Tự định tuyến Cấp 1 → Cấp 2 → Cấp 3 theo mã hành chính; phân quyền RBAC, Audit/Outbox.', 'REST API / Webhook JSON kết nối hai chiều với Cấp 3’.'],
+      'Mã commune_code giúp đưa một ca mới vào đúng bàn trực ban phường hoặc xã.'),
+    item('Phần mềm PC điều hành', 'Web React · App PC PySide6',
+      'Có chế độ riêng cho người dân, cán bộ tỉnh/xã và người quản trị cấp quốc gia.',
+      ['App Dân sự PC: Khách vãng lai hoặc đăng nhập, gửi SOS hai pha.', 'App Trực ban Cấp 2/Cấp 3: bản đồ Xanh–Vàng–Đỏ, điểm SOS/vòng NO_GPS, danh sách cập nhật 5 giây, 4 mốc, phiếu chuyển tiếp một chạm, cập nhật ngập/sạt lở và xuất CSV.', 'App Server & Tổng hợp Cấp 1: tài khoản phân cấp, danh bạ địa bàn, giám sát máy chủ/LoRa và bản đồ/tin tức toàn quốc.'],
+      'Cán bộ xã sao chép phiếu chuyển tiếp gửi 114; cấp tỉnh có thể xuất CSV để tổng hợp tình hình.')
+  ], '', 'accent'),
+  item('Phân hệ phần cứng', 'Beacon · mạng LoRa · cứu hộ',
+    'Thiết bị vô tuyến giúp đưa tin từ người gặp nạn đến điểm trực và tới đội cứu hộ khi mạng di động không dùng được.',
+    ['Bốn thiết bị: SOS Beacon, Relay Node, LoRa Gateway và Rescue Field Terminal.', 'LoRa hỗ trợ đường truyền tại hiện trường; Gateway nối về máy chủ khi có đường truyền phù hợp.'],
+    'Beacon phát tin tới Relay dã chiến, Gateway tại xã gom tin để chuyển về máy chủ.', [
+    item('SOS Beacon của nạn nhân', 'STM32 · GPS NEO-M8N · LoRa 433 MHz',
+      'Nút SOS vật lý giúp phát tín hiệu cầu cứu ngay cả khi điện thoại không còn sóng.',
+      ['STM32, GPS NEO-M8N, LoRa SX1278 (433 MHz), pin 18650 qua Buck-Boost 3,3 V; nút SOS, còi, LED và rung.', 'Phát khi bấm; sau đó 5 phút/lần, cửa sổ 10 giây và trễ ngẫu nhiên chống đè sóng.', 'Nhận FIND/PING đúng TARGET_ID.'],
+      'Nếu không bắt được GPS, Beacon vẫn phát tín hiệu NO_GPS để đội cứu hộ bắt đầu khoanh vùng.'),
+    item('Relay Node · Trạm trung chuyển', 'Cố định & dã chiến · RAM + microSD',
+      'Trạm nhận và chuyển tiếp tín hiệu; vẫn lưu vết khi đường lên trung tâm bị gián đoạn.',
+      ['STM32, LoRa SX1278, ăng-ten và nguồn dự phòng pin/mặt trời; bản cơ động có thể tự báo vị trí qua GPS.', 'RAM đệm 15 phút để lọc trùng ba chu kỳ; microSD làm hộp đen lưu lịch sử.'],
+      'Relay dã chiến lưu gói cầu cứu khi chưa chuyển được về Gateway.'),
+    item('LoRa Gateway · Trạm thu tổng hợp', 'Cấp 3 · Multi-hop · SIM 4G/GSM',
+      'Gateway gom các gói vô tuyến tại điểm trực xã và đưa chúng vào hệ thống điều hành.',
+      ['Đặt tại điểm trực Cấp 3; thu LoRa công suất cao hoặc nhận qua Multi-hop.', 'SIM 4G/GSM và nguồn dự phòng hỗ trợ chuyển tin lên Server.'],
+      'Khi đường cáp gián đoạn nhưng 4G còn hoạt động, Gateway vẫn có đường chuyển tiếp.'),
+    item('Rescue Field Terminal', 'Thiết bị cầm tay của đội cứu hộ',
+      'Đội hiện trường nhận ca và vùng tìm kiếm trực tiếp qua LoRa ngay cả khi không có Internet.',
+      ['STM32, LoRa SX1278, GPS NEO-M8N, la bàn số; kết nối nội bộ với điện thoại hoặc máy tính bảng.', 'Nhận ca SOS và vòng NO_GPS; gửi vị trí GPS động để giao miền tìm kiếm và phát FIND/PING.'],
+      'Khi tới vùng giao, đội cứu hộ gửi lệnh để Beacon phản hồi bằng còi, đèn hoặc rung.')
+  ], '', 'amber'),
+  item('Hệ thống thuật toán lõi', 'TT1 · TT2 · TT3',
+    'Ba thuật toán hỗ trợ tìm người mất GPS, lọc tin trùng và dự báo nguy cơ sạt lở.',
+    ['TT1 khoanh vùng tìm kiếm NO_GPS.', 'TT2 phân loại tin và tính điểm nguy hiểm D.', 'TT3 tính hệ số an toàn FS từ địa hình, đất và mưa.'],
+    'Trong mưa lũ, TT2 lọc tin lặp, TT3 đề xuất vùng rủi ro; cán bộ kiểm tra trước khi công bố.', [
+    item('TT1 · Tìm người mất GPS', 'NO_GPS · giao miền · FIND/PING',
+      'TT1 không tạo tọa độ GPS giả. Thuật toán dùng nhiều trạm để thu hẹp khu vực tìm kiếm.',
+      ['Tách luồng theo device_id/TARGET_ID và phát nhịp tiết kiệm pin.', 'Lưu RAM và microSD, dựng vòng tròn R=r+k.', 'Lấy miền giao rồi phát FIND/PING khi đội cứu hộ tới gần.'],
+      'Beacon trong nhà sập không bắt được GPS nhưng hai trạm thu vẫn giúp khoanh vùng tìm kiếm.', [
+      item('Bước 1 · Cô lập luồng & phát nhịp', 'device_id · 5 phút / 10 giây', 'Mỗi Beacon có một luồng tìm kiếm riêng; không điền tọa độ giả.', ['Nhận diện theo device_id/TARGET_ID.', 'Phát khi bấm SOS, sau đó 5 phút/lần, cửa sổ 10 giây và trễ ngẫu nhiên chống va chạm.'], 'Hai Beacon cùng phát không làm hệ thống nhập nhầm hai nạn nhân.'),
+      item('Bước 2 · Bộ nhớ & vòng an toàn', 'RAM 15 phút · microSD · R = r + k', 'Trạm giữ dữ liệu tạm để lọc trùng và lưu lịch sử vào thẻ nhớ để truy vết.', ['RAM 15 phút tương đương ba chu kỳ; microSD làm hộp đen.', 'Dựng vòng tròn tâm trạm thu với khoảng cách ước lượng r và biên bù k.'], 'Khu dân cư nhiều vật cản dùng biên +60 m thay vì coi phép đo vô tuyến là tọa độ chính xác.', [], 'R = r + k\nk = +30 m vùng thoáng · +60 m khu dân cư · +100 m rừng núi'),
+      item('Bước 3 · Giao miền & FIND/PING', 'Đa trạm · dò tầm gần', 'Vùng giao nhỏ hơn từng vòng riêng lẻ; lệnh tầm gần giúp nhận ra đúng Beacon.', ['Node dã chiến và Rescue Field Terminal bổ sung các điểm đo.', 'FIND/PING đúng TARGET_ID kích hoạt còi, đèn LED và rung phản hồi hai chiều.'], 'Đội tìm kiếm tiến vào vùng giao và nghe còi của Beacon.', [], 'C₁ ∩ C₂ ∩ …\nO(1) mỗi thiết bị · O(n) cho n thiết bị')
+    ], 'R = r + k'),
+    item('TT2 · Khử trùng & khoanh vùng', 'Ba loại tin · điểm D · Xanh–Vàng–Đỏ',
+      'TT2 phân biệt gói tin gửi lại, báo cáo bổ sung cùng vụ và ca độc lập. Sau đó hệ thống ước lượng mức rủi ro của khu vực.',
+      ['Phân loại theo client_event_id và device_id.', 'Gom cụm ca đang mở bằng Haversine và tính D.', 'Cán bộ duyệt đa giác trước khi đồng bộ cảnh báo.'],
+      'Hai người báo cùng một vụ ngập có thể bổ sung cho cùng hồ sơ mà không mất thông tin về nạn nhân.', [
+      item('Bước 1 · Phân loại ba dạng tin', 'Tin lặp · cùng hiện trường · ca độc lập', 'TT2 quyết định bỏ gói lặp, bổ sung hồ sơ hay mở ca mới.', ['DUPLICATE_TRANSMISSION: loại gói lặp kỹ thuật ≤120 giây.', 'CORRELATED_REPORT: ≤150 m và ≤30 phút, gộp nhưng bảo toàn tổng nạn nhân và mức khẩn cao nhất.', 'INDEPENDENT_INCIDENT: tạo ca độc lập mới.'], 'HTTP và SMS giữ chung client_event_id để một sự kiện không bị đếm hai lần.'),
+      item('Bước 2 · Gom cụm & tính D', 'Ca đang mở · 300–500 m · Haversine', 'Điểm D kết hợp mức nghiêm trọng, mật độ, tốc độ phát sinh và xác nhận ngoài hiện trường.', ['Gom ca độc lập đang mở trong bán kính 300–500 m.', 'Ca chưa xử lý không tự giảm độ khẩn theo thời gian.'], 'Một cụm có nhiều ca nguy cấp tăng nhanh sẽ được ưu tiên rà soát.', [], 'D = 0,40 Ssev + 0,25 Sden + 0,20 Srate + 0,15 Sext\nD ∈ [0, 100]'),
+      item('Bước 3 · Đa giác & cảnh báo hai chiều', 'Geofence offline · priority_boost', 'Cán bộ kiểm tra vùng đề xuất trước khi công bố cho người dân.', ['Tạo đa giác bao cảnh báo theo điểm D.', 'Đồng bộ vùng đã duyệt xuống GeofenceEngine ngoại tuyến.', 'SOS mới trong Vùng Đỏ nhận priority_boost=true.'], 'Điện thoại vẫn có thể cảnh báo khi mất mạng nếu vùng đã được tải trước.', [], 'Xanh: D < 35\nVàng: 35 ≤ D < 70\nĐỏ: D ≥ 70')
+    ], 'D = 0,40 Ssev + 0,25 Sden + 0,20 Srate + 0,15 Sext'),
+    item('TT3 · Dự báo sạt lở Zero-Sensor', 'DEM · thổ nhưỡng · mưa · FS',
+      'TT3 ước lượng nguy cơ sạt lở từ bản đồ, đất và mưa, không cần cảm biến tại mọi mái dốc.',
+      ['Trích tham số tĩnh từ DEM và thổ nhưỡng.', 'Mô hình nước ngấm, nước trôi và độ bão hòa đất.', 'So lực giữ với lực trượt để đề xuất vùng cảnh báo.'],
+      'Sau nhiều ngày mưa, một sườn dốc bão hòa cao được đưa vào danh sách kiểm tra hiện trường.', [
+      item('Bước 1 · Tham số địa hình & đất', 'DEM · thổ nhưỡng', 'Bản đồ mô tả độ dốc, nơi nước tụ và khả năng thấm của đất.', ['DEM: góc dốc β, chỉ số tụ thủy Wđịa hình, chiều dày tầng đất z.', 'Thổ nhưỡng: dung trọng khô γ, lực dính c′₀, góc ma sát φ′, hệ số thấm Kthấm.'], 'Khe tụ thủy tích nước khác với mặt dốc thoát nước tốt.'),
+      item('Bước 2 · Ngấm/trôi & độ bão hòa', 'Mưa tích lũy · m · γướt', 'Mô hình tính mưa nhiều ngày để ước lượng nước ngấm và độ bão hòa đất.', ['Chia nước ngấm và chảy tràn theo độ dốc, vùng tụ nước.', 'Quy đổi thành m ∈ [0, 1] và dung trọng đất ướt γướt.'], 'Đất vẫn có thể bão hòa dù mưa ngày hiện tại đã giảm.', [], 'Ptl(t) = Pt + 0,85 Pt−1 + 0,85² Pt−2 + 0,85³ Pt−3'),
+      item('Bước 3 · Hệ số an toàn mái dốc', 'Lực giữ / lực trượt · FS', 'FS thấp nghĩa là lực giữ yếu so với lực kéo trượt, nguy cơ cao hơn.', ['Nước làm đất nặng hơn và giảm lực dính/ma sát.', 'Kết quả là đề xuất; cán bộ vẫn cần xác minh hiện trường.'], 'Vùng Đỏ là tín hiệu ưu tiên rà soát, không phải lệnh sơ tán tự động.', [], 'FS = Fgiữ / Ftrượt\nXanh: FS > 1,30\nVàng: 1,00 < FS ≤ 1,30\nĐỏ: FS ≤ 1,00')
+    ], 'FS = Fgiữ / Ftrượt')
+  ], '', 'red'),
+  item('Vòng lặp vận hành 4 tầng', 'Tiếp nhận → phân tích → duyệt → phản hồi',
+    'Bốn tầng nối tín hiệu cầu cứu với phân tích, quyết định của cán bộ và phản hồi tiến độ cho người dân.',
+    ['Tầng 1: nhận tin và định vị NO_GPS bằng TT1.', 'Tầng 2: lọc tin, đánh giá nguy cơ bằng TT2/TT3.', 'Tầng 3: cán bộ duyệt vùng và phát cảnh báo hai chiều.', 'Tầng 4: chuyển tiếp Cấp 3’ và cập nhật 4 mốc.'],
+    'Người gửi SOS theo dõi hành trình từ lúc tiếp nhận đến khi hoàn tất ứng cứu.', [
+    item('Tầng 1 · Tiếp nhận & TT1', 'HTTP → SMS → LoRa · NO_GPS', 'Dùng kênh liên lạc còn hoạt động; khi mất GPS, khoanh vùng bằng tín hiệu vô tuyến.', ['APP_HTTP → APP_SMS → LORA_BEACON.', 'TT1 tính R=r+k, giao vùng đa trạm và dò FIND/PING.'], 'SOS Beacon vẫn gửi tin đến Relay khi điện thoại không có Internet.'),
+    item('Tầng 2 · TT2 & TT3', 'Khử trùng · D · FS', 'Làm sạch tin báo và đánh giá nguy cơ dựa trên SOS, mưa và địa hình.', ['TT2 tính điểm D; TT3 tính FS.', 'Đề xuất vùng Xanh–Vàng–Đỏ.'], 'Trực ban xem bản đồ rủi ro thay vì xử lý từng tin rời.'),
+    item('Tầng 3 · Duyệt & cảnh báo', 'Human-in-the-loop · Geofence offline', 'Cán bộ duyệt ranh giới; vùng đã duyệt được gửi xuống ứng dụng người dân.', ['Đồng bộ GeofenceEngine ngoại tuyến.', 'Nâng ưu tiên ca mới trong Vùng Đỏ.'], 'Điện thoại vẫn cảnh báo khi mất mạng nếu vùng đã tải trước.'),
+    item('Tầng 4 · Chuyển tiếp & 4 mốc', 'Cấp 3’ · API hoặc phiếu tóm tắt', 'Ca được chuyển đúng cơ quan và người gửi biết tiến độ xử lý.', ['Định tuyến Cấp 1 → Cấp 2 → Cấp 3.', 'API/Webhook hoặc Phiếu Tóm tắt chuyển tiếp nhanh.', 'Đã tiếp nhận → Đã chuyển cơ quan chức năng → Đang ứng cứu → Hoàn tất.'], 'Người gửi biết ca đã được chuyển và đội cứu hộ đang ứng cứu.')
+  ], '', 'violet'),
+  item('Local AI & Chatbot hỗ trợ', 'Ollama offline · dân sự · điều phối',
+    'AI giúp giải đáp thông tin và chuẩn hóa tin nhắn, nhưng không được làm chậm SOS hoặc tự quyết định điều phối.',
+    ['Ollama tại 127.0.0.1:11434, Qwen 2.5 3B/7B.', 'Phân biệt dữ kiện đã xác minh với gợi ý AI; cán bộ duyệt.', 'Nếu Ollama lỗi, quay về quy tắc và TT1/TT2/TT3.'],
+    'Khi mô hình dừng, SOS vẫn được lưu và cảnh báo trực ban vẫn phát như bình thường.', [
+    item('6.1 · Local AI offline', 'Ollama · Qwen 2.5 · không API ngoài', 'Mô hình chạy tại máy chủ tại chỗ, không gửi dữ liệu nạn nhân ra dịch vụ bên ngoài.', ['Địa chỉ cục bộ 127.0.0.1:11434.', 'Model tiếng Việt nhẹ Qwen 2.5 3B/7B.'], 'Trạm địa phương vẫn có thể dùng trợ lý khi mất Internet.'),
+    item('6.2 · Chatbot dân sự', 'Hướng dẫn thiên tai · không tư vấn y tế', 'Giải thích cách phòng tránh và sử dụng ứng dụng, không đưa lời khuyên y khoa.', ['POST /api/v1/ai/citizen-chat.', 'Hướng dẫn bão lũ/sạt lở, SOS hai pha, SMS <160 ký tự, bản đồ và danh bạ Cấp 3’.', 'Không chẩn đoán, tư vấn y tế hoặc hướng dẫn sơ cứu.'], 'Chatbot giải thích màu vùng và cách tìm số liên hệ phù hợp.'),
+    item('6.3 · Trợ lý AI điều phối', 'Chuẩn hóa tin thành phiếu JSON', 'Giúp cán bộ đọc nhanh tin viết tắt và chuẩn bị bản tóm tắt để kiểm tra.', ['POST /api/v1/ai/dispatch-assist.', 'Trích số nạn nhân, nhóm yếu thế, tình trạng nguy hiểm và mức khẩn đề xuất.', 'Soạn phiếu Cấp 3’ và hỗ trợ đối chiếu TT2.'], 'SMS không dấu được chuyển thành cấu trúc dễ rà soát.'),
+    item('6.4 · Hàng rào an toàn & fallback', 'Non-blocking · facts / suggestions', 'SOS không chờ AI; mọi gợi ý của AI cần được cán bộ xác nhận.', ['Lưu ca và phát cảnh báo trước tác vụ AI nền.', 'Tách verified_facts khỏi ai_suggestions.', 'Ollama tắt/quá tải thì dùng bộ quy tắc và thuật toán xác định.'], 'AI lỗi không làm treo hoặc mất luồng tiếp nhận cứu nạn.')
+  ], '', 'teal')
+]);
+const $ = id => document.getElementById(id);
+const canvas = $('canvas'), viewport = $('viewport'), stage = $('stage');
+const wires = $('wires'), drawer = $('drawer'), workspace = $('workspace');
+const entries = new Map();
+const vectorNS = 'http://www.w3.org/2000/svg';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+let selected, focusMode = false, autoFit = true, scale = 1, frame = 0;
+const normalize = text => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/g,'d');
+
+function element(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text) el.textContent = text;
+  return el;
+}
+function renderNode(data, path, parent, target) {
+  const wrap = element('div', 'branch-wrap');
+  const card = element('button', 'node');
+  card.type = 'button';
+  card.dataset.path = path;
+  card.setAttribute('aria-controls', 'drawer');
+  const color = data.color || parent.color;
+  wrap.style.setProperty('--branch', `var(--${color})`);
+  const head = element('span', 'node-head');
+  head.append(element('span', 'node-id', path.includes('.') ? path : `0${path}`));
+  const entry = {data, path, parent, wrap, card, color};
+  entries.set(path, entry);
+  if (data.children.length) {
+    const arrow = element('span', 'arrow');
+    arrow.setAttribute('aria-hidden', 'true');
+    head.append(arrow);
+    entry.list = element('div', path === '4' ? 'children algorithm-list' : 'children');
+    entry.list.id = `children-${path.replaceAll('.', '-')}`;
+    entry.list.hidden = true;
+    if (path === '4') {
+      entry.list.tabIndex = 0;
+      entry.list.setAttribute('role', 'region');
+      entry.list.setAttribute('aria-label', 'Danh sách thuật toán TT1, TT2 và TT3');
+    }
+    card.setAttribute('aria-expanded', 'false');
+    card.setAttribute('aria-controls', `${entry.list.id} drawer`);
+    data.children.forEach((child, i) => renderNode(child, `${path}.${i + 1}`, entry, entry.list));
+  }
+  card.append(head, element('span', 'node-title', data.title), element('span', 'node-desc', data.desc));
+  wrap.append(card);
+  if (entry.list) wrap.append(entry.list);
+  target.append(wrap);
+  card.addEventListener('click', () => {
+    if (entry.list) setOpen(entry, entry.list.hidden);
+    inspect(entry);
+    refresh();
+  });
+}
+const root = {data: architecture, path:'', card: $('root'), color:'accent'};
+architecture.children.forEach((data, i) => renderNode(data, String(i + 1), root, $('branches')));
+root.card.onclick = () => inspect(root);
+
+function setOpen(entry, open) {
+  if (!entry.list) return;
+  entry.list.hidden = !open;
+  entry.card.setAttribute('aria-expanded', String(open));
+  if (!open) for (const child of entries.values()) {
+    if (child.parent === entry) setOpen(child, false);
+  }
+}
+function reveal(entry) {
+  for (let ancestor = entry.parent; ancestor && ancestor !== root; ancestor = ancestor.parent) setOpen(ancestor, true);
+}
+function refresh() {
+  const openCount = [...entries.values()].filter(e => e.list && !e.list.hidden).length;
+  stage.classList.toggle('overview', !openCount);
+  $('summary').textContent = `6 nhánh · ${openCount} đang mở`;
+  const branch = selected?.path.split('.')[0];
+  for (const entry of entries.values()) if (entry.parent === root) {
+    entry.wrap.classList.toggle('focus-dim', !!(focusMode && branch && branch !== entry.path));
+  }
+  schedule();
+}
+function section(title, content) {
+  const el = element('section', 'inspector-section');
+  el.append(element('h3', '', title), content);
+  return el;
+}
+function inspect(entry) {
+  selected?.card.classList.remove('selected');
+  selected?.card.removeAttribute('aria-current');
+  selected = entry;
+  entry.card.classList.add('selected');
+  entry.card.setAttribute('aria-current', 'true');
+  const {data, path} = entry;
+  $('drawerKicker').textContent = path ? `Giải thích · ${path}` : 'Giải thích · Tổng quan';
+  $('drawerTitle').textContent = data.title;
+  $('drawerDesc').textContent = data.desc;
+  const list = element('ul');
+  for (const note of data.technical) list.append(element('li', '', note));
+  const technical = element('div');
+  technical.append(list);
+  if (data.formula) technical.append(element('pre', 'formula', data.formula));
+  const example = element('p', '', data.example);
+  const body = $('drawerBody');
+  body.replaceChildren(
+    section('Tóm tắt dễ hiểu · Bản chất và vai trò', element('p', '', data.summary)),
+    section('Chi tiết kỹ thuật · Cơ chế và công thức', technical),
+    section('Ví dụ thực tế · Tác dụng trong cứu hộ', example)
+  );
+  if (data.children.length) {
+    const related = element('div', 'related');
+    data.children.forEach((child, index) => {
+      const link = element('button', 'button', child.title);
+      link.addEventListener('click', () => jump(entries.get(path ? `${path}.${index + 1}` : String(index + 1))));
+      related.append(link);
+    });
+    technical.append(related);
+  }
+  body.scrollTop = 0;
+  workspace.classList.add('inspecting');
+  drawer.inert = false;
+  drawer.setAttribute('aria-hidden', 'false');
+  if (matchMedia('(max-width:850px)').matches) $('drawerClose').focus({preventScroll:true});
+  refresh();
+}
+function closeInspector(restore = true) {
+  if (!workspace.classList.contains('inspecting')) return;
+  if (restore && drawer.contains(document.activeElement)) selected?.card.focus({preventScroll:true});
+  workspace.classList.remove('inspecting');
+  drawer.inert = true;
+  drawer.setAttribute('aria-hidden', 'true');
+  schedule();
+}
+$('drawerClose').onclick = () => closeInspector();
+
+function applyZoom(value) {
+  scale = value;
+  canvas.style.zoom = String(scale);
+  $('zoomValue').value = `${Math.round(scale * 100)}%`;
+}
+function fitOverview() {
+  if (!autoFit) return;
+  const available = Math.max(1, viewport.clientHeight - (stage.classList.contains('overview') ? 96 : 0));
+  const height = canvas.getBoundingClientRect().height / scale;
+  const width = canvas.getBoundingClientRect().width / scale;
+  const goal = Math.max(.25, Math.min(1, (viewport.clientWidth - 32) / width,
+    stage.classList.contains('overview') ? available / height : 1));
+  if (Math.abs(goal - scale) > .001) applyZoom(goal);
+}
+function fit() {
+  autoFit = true;
+  fitOverview();
+  viewport.scrollTo({top:0,left:0,behavior:reduce.matches ? 'instant' : 'smooth'});
+  schedule();
+}
+function changeZoom(delta) {
+  autoFit = false;
+  applyZoom(Math.max(.25, Math.min(1.6, scale + delta)));
+  schedule();
+}
+$('fit').onclick = $('zoomReset').onclick = fit;
+$('zoomIn').onclick = () => changeZoom(.1);
+$('zoomOut').onclick = () => changeZoom(-.1);
+viewport.addEventListener('wheel', event => {
+  if (event.ctrlKey || event.metaKey) {
+    event.preventDefault();
+    changeZoom(event.deltaY < 0 ? .05 : -.05);
+  }
+}, {passive:false});
+
+function schedule() {
+  if (!frame) frame = requestAnimationFrame(() => {
+    frame = 0;
+    fitOverview();
+    drawWires();
+  });
+}
+function drawWires() {
+  const bounds = canvas.getBoundingClientRect();
+  const relative = el => {
+    const r = el.getBoundingClientRect();
+    return {x:(r.left-bounds.left)/scale, y:(r.top-bounds.top)/scale, w:r.width/scale, h:r.height/scale};
+  };
+  const width = bounds.width/scale, height = bounds.height/scale;
+  wires.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  const paths = document.createDocumentFragment();
+  const core = entries.get('4').list;
+  if (!core.hidden) {
+    const r = relative(core);
+    const clip = document.createElementNS(vectorNS,'clipPath');
+    const rect = document.createElementNS(vectorNS,'rect');
+    clip.id = 'algorithm-wire-area';
+    rect.setAttribute('x', r.x);
+    rect.setAttribute('y', r.y);
+    rect.setAttribute('width', r.w);
+    rect.setAttribute('height', r.h);
+    clip.append(rect);
+    paths.append(clip);
+  }
+  const from = relative(root.card);
+  const firstRow = relative(entries.get('1').card).y;
+  for (const entry of entries.values()) {
+    if (!entry.card.getClientRects().length) continue;
+    const to = relative(entry.card);
+    const path = document.createElementNS(vectorNS,'path');
+    const x = to.x + to.w/2;
+    let d;
+    if (entry.parent === root) {
+      const sx = from.x+from.w/2, sy = from.y+from.h, mid = (sy+firstRow)/2;
+      // Route lower rows via the left gutter, not across another card.
+      d = Math.abs(to.y-firstRow) < 2
+        ? `M${sx} ${sy} C${sx} ${mid} ${x} ${mid} ${x} ${to.y}`
+        : `M${sx} ${sy} C${sx} ${mid} 3 ${sy} 3 ${mid+6} L3 ${to.y-12} Q3 ${to.y-6} 9 ${to.y-6} H${x-6} Q${x} ${to.y-6} ${x} ${to.y}`;
+    } else {
+      const a = relative(entry.parent.card), gutter = to.x-5;
+      const sy = a.y+a.h, ty = to.y + Math.min(to.h/2,20);
+      d = `M${a.x+7} ${sy} C${a.x+7} ${sy+7} ${gutter} ${sy+3} ${gutter} ${sy+10} L${gutter} ${ty-5} Q${gutter} ${ty} ${to.x} ${ty}`;
+      if (entry.path.startsWith('4.')) path.setAttribute('clip-path','url(#algorithm-wire-area)');
+    }
+    path.setAttribute('d', d);
+    path.style.setProperty('--wire',`var(--${entry.color})`);
+    if (/^4\.1(?:\.|$)/.test(entry.path)) path.classList.add('signal');
+    paths.append(path);
+  }
+  wires.replaceChildren(paths);
+}
+const observer = new ResizeObserver(schedule);
+[viewport, canvas, $('branches'), entries.get('4').list].forEach(el => observer.observe(el));
+entries.get('4').list.addEventListener('scroll', schedule, {passive:true});
+function descendants(node, prefix = '', branchIndex = 0, out = []) {
+  node.children.forEach((child, i) => {
+    const path = prefix ? `${prefix}.${i+1}` : String(i+1);
+    out.push({data:child,path,branchIndex});
+    descendants(child,path,branchIndex,out);
+  });
+  return out;
+}
+const knowledge = architecture.children.flatMap((branch,i) => [
+  {data:branch,path:String(i+1),branchIndex:i},
+  ...descendants(branch,String(i+1),i)
+]);
+const questions = [
+  'Dự án giải quyết 4 điểm nghẽn nào?',
+  'Phân cấp Cấp 1 – 2 – 3 – 3’ hoạt động ra sao?',
+  'Thuật toán TT1, TT2, TT3 khác nhau thế nào?',
+  'Phần cứng gồm những thiết bị gì?',
+  'Vai trò của Local AI & Chatbot trong hệ thống?'
+];
+const quickList = $('quickList');
+questions.forEach(question => {
+  const chip = element('button','button',question);
+  chip.type = 'button';
+  chip.addEventListener('click',() => ask(question));
+  quickList.append(chip);
+});
+const stopWords = new Set('la va cua nhung nao gi the nao du an he thong cho ve voi trong gom cac mot'.split(' '));
+function answer(query) {
+  const q = normalize(query);
+  const words = [...new Set(q.split(/[^a-z0-9_]+/).filter(w => w.length>1 && !stopWords.has(w)))];
+  const ranked = knowledge.map(entry => {
+    const d = entry.data;
+    const text = normalize([d.title,d.desc,d.summary,d.technical.join(' '),d.example,d.formula].join(' '));
+    let score = words.reduce((sum,w) => sum + (text.includes(w) ? (w.length > 5 ? 3 : 1) : 0), 0);
+    if (q.includes('4 diem nghen') && entry.path === '1.2') score += 30;
+    if (q.includes('phan cap') && entry.path === '1.3') score += 30;
+    if (q.includes('phan cung') && entry.path === '3') score += 30;
+    if (q.includes('local ai') && entry.path === '6') score += 30;
+    if (q.includes('tt1') && q.includes('tt2') && q.includes('tt3') && entry.path === '4') score += 30;
+    return {...entry,score};
+  }).sort((a,b) => b.score-a.score);
+  return ranked[0]?.score ? ranked.slice(0,3).filter(x => x.score > 0) : [];
+}
+function addMessage(text, role) {
+  const msg = element('div',`message ${role}`,text);
+  $('chatBody').append(msg);
+  msg.scrollIntoView({block:'nearest',behavior:reduce.matches?'instant':'smooth'});
+}
+function showChat(open = true) {
+  const panel = $('chatPanel'), launch = $('chatLaunch');
+  panel.classList.toggle('open',open);
+  panel.inert = !open;
+  panel.setAttribute('aria-hidden',String(!open));
+  launch.setAttribute('aria-expanded',String(open));
+  if (open) $('chatInput').focus({preventScroll:true});
+  else launch.focus({preventScroll:true});
+}
+function jump(entry) {
+  if (!entry) return;
+  if ($('chatPanel').classList.contains('open')) showChat(false);
+  reveal(entry);
+  setOpen(entry, true);
+  inspect(entry);
+  requestAnimationFrame(() => {
+    entry.card.scrollIntoView({block:'center',inline:'nearest',behavior:reduce.matches?'instant':'smooth'});
+    if (!matchMedia('(max-width:850px)').matches) entry.card.focus({preventScroll:true});
+  });
+}
+function ask(query) {
+  const value = query.trim();
+  if (!value) return;
+  quickList.hidden = true;
+  addMessage(value,'user');
+  const matches = answer(value);
+  if (!matches.length) {
+    addMessage('Mình chưa tìm thấy mục phù hợp. Hãy thử hỏi về phân cấp, Android, LoRa, TT1/TT2/TT3, 4 tầng hoặc Local AI.','assistant');
+    return;
+  }
+  const best = matches[0];
+  const text = matches.slice(0,2).map(({data}) => `${data.title} — ${data.desc}\n${data.summary}\n${data.technical.slice(0,2).join(' ')}`).join('\n\n');
+  addMessage(text,'assistant');
+  const link = element('button','message-actions','Mở nhánh liên quan trên sơ đồ · '+best.path);
+  link.type = 'button';
+  link.addEventListener('click',() => jump(entries.get(best.path)));
+  $('chatBody').append(link);
+}
+$('chatForm').addEventListener('submit',event => {
+  event.preventDefault();
+  const input = $('chatInput');
+  ask(input.value);
+  input.value = '';
+});
+$('chatLaunch').onclick = () => showChat(!$('chatPanel').classList.contains('open'));
+$('chatClose').onclick = $('chatMin').onclick = () => showChat(false);
+
+$('collapse').onclick = () => {
+  for (const entry of entries.values()) if (entry.list) setOpen(entry,false);
+  if (selected?.card.closest('[hidden]')) closeInspector(false);
+  refresh();
+  fit();
+};
+$('expand').onclick = () => {
+  for (const entry of entries.values()) if (entry.list) setOpen(entry,true);
+  autoFit = false;
+  refresh();
+};
+document.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click',() => {
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed',String(b===button)));
+  stage.classList.remove('mode-vertical','mode-grid');
+  if (button.dataset.mode !== 'horizontal') stage.classList.add(`mode-${button.dataset.mode}`);
+  autoFit = ![...entries.values()].some(e => e.list && !e.list.hidden);
+  schedule();
+}));
+$('focus').onclick = event => {
+  focusMode = !focusMode;
+  event.currentTarget.setAttribute('aria-pressed',String(focusMode));
+  refresh();
+};
+const search = $('search');
+search.addEventListener('input',() => {
+  const query = normalize(search.value.trim());
+  document.querySelectorAll('.match').forEach(el => el.classList.remove('match'));
+  if (!query) { $('matches').textContent=''; return; }
+  const found = knowledge.filter(e => normalize([e.data.title,e.data.desc,e.data.summary,...e.data.technical,e.data.example].join(' ')).includes(query));
+  for (const result of found) {
+    const entry = entries.get(result.path);
+    if (!entry) continue;
+    entry.card.classList.add('match');
+    reveal(entry);
+  }
+  $('matches').textContent = `${found.length} mục khớp`;
+  if (found[0]) requestAnimationFrame(() => entries.get(found[0].path)?.card.scrollIntoView({block:'nearest',inline:'nearest',behavior:reduce.matches?'instant':'smooth'}));
+  autoFit = false;
+  refresh();
+});
+document.addEventListener('keydown',event => {
+  if (event.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { event.preventDefault(); search.focus(); }
+  if (event.key === 'Escape') {
+    if ($('chatPanel').classList.contains('open')) showChat(false);
+    else closeInspector();
+  }
+});
+
+const theme = $('theme');
+try { if (localStorage.getItem('rescuemap-theme') === 'dark') {
+  document.documentElement.dataset.theme='dark';
+  theme.setAttribute('aria-checked','true');
+  theme.setAttribute('aria-label','Giao diện sáng');
+} } catch {}
+theme.addEventListener('click',() => {
+  const dark = document.documentElement.dataset.theme !== 'dark';
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  theme.setAttribute('aria-checked',String(dark));
+  theme.setAttribute('aria-label',dark?'Giao diện sáng':'Giao diện tối');
+  try { localStorage.setItem('rescuemap-theme',dark?'dark':'light'); } catch {}
+});
+window.addEventListener('resize',schedule);
+refresh();
+drawWires();
+requestAnimationFrame(schedule);
+</script>
+</body>
+</html>
