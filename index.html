@@ -2,554 +2,2469 @@
 <html lang="vi" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RESCUEMAP &amp; SOS BEACON — Kiến trúc tổng thể</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>RESCUEMAP &amp; SOS BEACON — Sơ đồ, thuyết minh &amp; mô phỏng TT1</title>
 <style>
-:root{color-scheme:light;--bg:#f8fafc;--paper:#fff;--soft:#eef3f7;--ink:#142333;--muted:#506174;--line:#d8e2ea;--dots:#cbd7e1;--accent:#176b55;--on:#fff;--blue:#245f9f;--amber:#895010;--red:#a73540;--violet:#635292;--teal:#236b74;--shadow:0 1px 2px #172d4010,0 8px 24px #172d400a;--ease:cubic-bezier(.22,1,.36,1)}
-[data-theme=dark]{color-scheme:dark;--bg:#0b1120;--paper:#121c2d;--soft:#1a273c;--ink:#edf4ff;--muted:#adbed3;--line:#33435b;--dots:#283950;--accent:#a7e4c7;--on:#0b2019;--blue:#8abaff;--amber:#ffca8d;--red:#ff989f;--violet:#c4b1ff;--teal:#86d2dd;--shadow:0 1px 2px #0003}
-*{box-sizing:border-box}html,body{margin:0;overflow:hidden}body{font:14px/1.5 'Segoe UI',system-ui,sans-serif;color:var(--ink);background:var(--bg)}button,input{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}button[disabled]{cursor:default} [hidden]{display:none!important}
-.app{height:100vh;height:100dvh;display:grid;grid-template-rows:54px minmax(0,1fr);overflow:hidden}.top{z-index:5;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--paper);border-bottom:1px solid var(--line);min-width:0}.brand{display:flex;align-items:center;gap:8px;flex:none;font-size:12px;font-weight:600}.mark{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--accent);color:var(--on)}.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.tools{margin-left:auto;min-width:0;display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:thin;padding:4px}.group{display:flex;gap:4px;align-items:center;flex:none}.group+.group{border-left:1px solid var(--line);padding-left:8px;margin-left:4px}.button{white-space:nowrap;flex-shrink:0;min-height:32px;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:0 8px;font-size:12px;color:var(--muted);transition:background-color .16s,color .16s}.button:hover,.button[aria-pressed=true]{color:var(--ink);background:var(--soft)}.search{width:136px;min-height:32px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px;font-size:12px}.search::placeholder{color:var(--muted)}
-.sky-toggle{position:relative;width:74px;height:34px;border:0;border-radius:18px;padding:0;overflow:hidden;flex:none;background:linear-gradient(135deg,#38bdf8,#93c5fd);isolation:isolate}.sky-toggle::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,#0f172a,#1e293b);opacity:0;transition:opacity .45s}.sky-toggle[aria-checked=true]::before{opacity:1}.sky-track{position:absolute;inset:0}.sky-orb{position:absolute;z-index:2;left:3px;top:3px;width:28px;height:28px;border-radius:50%;background:#facc15;box-shadow:0 0 10px #facc1570;transition:transform .45s cubic-bezier(.34,1.56,.64,1),background-color .3s}.sky-toggle[aria-checked=true] .sky-orb{transform:translateX(40px);background:#fde68a;box-shadow:0 0 8px #fde68a50}.moon-cut{position:absolute;inset:-2px 4px 0 auto;width:24px;height:26px;border-radius:50%;background:#1e293b;opacity:0;transform:translateX(3px);transition:opacity .2s}.sky-toggle[aria-checked=true] .moon-cut{opacity:1}.cloud{position:absolute;right:7px;top:14px;width:19px;height:8px;border-radius:9px;background:#fff;transition:transform .45s cubic-bezier(.34,1.56,.64,1),background-color .25s}.cloud:before,.cloud:after{content:'';position:absolute;bottom:2px;border-radius:50%;background:inherit}.cloud:before{width:9px;height:9px;left:3px}.cloud:after{width:7px;height:7px;right:2px}.sky-toggle[aria-checked=true] .cloud{transform:translateX(-39px);background:#475569}.stars{position:absolute;left:9px;top:8px;width:3px;height:3px;border-radius:50%;background:#fff;opacity:0;box-shadow:11px 10px #fde68a,22px 1px #fff,-1px 14px #fff}.sky-toggle[aria-checked=true] .stars{opacity:1;animation:twinkle 2s ease-in-out infinite alternate}@keyframes twinkle{to{opacity:.4}}
-.workspace{min-width:0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 0;position:relative;overflow:hidden}.workspace.inspecting{grid-template-columns:minmax(0,1fr) 380px}.map{min-width:0;min-height:0;position:relative;container-type:inline-size;background:radial-gradient(var(--dots) .85px,transparent 1px) 0 0/20px 20px var(--bg)}.viewport{position:absolute;inset:0;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;scroll-padding:16px 16px 76px}.stage{min-height:100%;display:flex;flex-direction:column;align-items:flex-start;padding:20px 16px 76px}.canvas{width:clamp(288px,calc(100cqw - 32px),1600px);position:relative;flex:none;margin-inline:auto}.stage.overview .canvas{margin-block:auto}.wires{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:hidden}.wires path{fill:none;stroke:var(--wire);stroke-width:1.5;opacity:.65;vector-effect:non-scaling-stroke}.wires .signal{stroke-dasharray:4 4}.root-wrap{display:flex;justify-content:center;margin-bottom:44px}.root-card,.node{position:relative;z-index:2;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);color:var(--ink);text-align:left;transition:border-color .16s,background-color .16s}.root-card:hover,.node:hover{border-color:var(--branch,var(--accent))}.root-card{width:min(488px,100%);text-align:center;padding:16px 20px;border-top:3px solid var(--accent)}.root-card span,.node span{display:block}.root-label,.node-id{color:var(--branch,var(--accent));font:12px/1.4 ui-monospace,Consolas,monospace}.root-title{font-size:clamp(18px,3cqw,24px);line-height:1.25;font-weight:600;margin:4px 0}.root-sub{font-size:13px;color:var(--muted)}.branches{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;align-items:start}.mode-vertical .branches{grid-template-columns:1fr;max-width:820px;margin:auto}.mode-grid .branches{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1120px;margin:auto}.branch-wrap{min-width:0}.node{display:grid;width:100%;min-width:0;gap:4px;padding:10px 12px;border-left:3px solid var(--branch);overflow-wrap:anywhere}.branch-wrap>.node{min-height:116px;align-content:start;padding:12px}.node-head{display:flex!important;align-items:center;justify-content:space-between;gap:4px}.arrow{width:10px;height:10px;flex:none;clip-path:polygon(18% 0,100% 50%,18% 100%);background:var(--branch);transition:transform .22s var(--ease)}.node[aria-expanded=true] .arrow{transform:rotate(90deg)}.node-title{font-size:14px;line-height:1.32;font-weight:600}.node-desc{font-size:12px;line-height:1.36;color:var(--muted)}.node.selected,.root-card.selected{background:var(--soft);outline:2px solid var(--branch,var(--accent));outline-offset:1px}.node.match{box-shadow:inset 0 0 0 2px var(--branch)}.focus-dim{opacity:.42}.children{display:flex;flex-direction:column;gap:8px;margin:12px 0 0 12px;padding:0 2px 4px 8px;min-width:0}.children:not([hidden]){animation:reveal .2s var(--ease)}@keyframes reveal{from{opacity:.45}to{opacity:1}}.algorithm-list{max-height:62vh;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin;scroll-behavior:smooth;scroll-padding:4px;padding:3px 4px 4px 8px}.algorithm-list .children{margin-left:6px;padding-left:6px}
-.map-controls{position:absolute;z-index:3;left:16px;bottom:16px;display:flex;align-items:center;gap:4px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--paper);box-shadow:var(--shadow)}.map-controls .button{min-width:30px}.zoom-value{min-width:42px;text-align:center;color:var(--muted);font:12px ui-monospace,monospace}.summary{margin:0 4px;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}.map-credit{position:absolute;right:84px;bottom:20px;color:var(--muted);font-size:10px;pointer-events:none}.map-credit a{color:inherit;pointer-events:auto}
-.drawer{width:380px;min-height:0;display:flex;flex-direction:column;z-index:4;background:var(--paper);border-left:1px solid var(--line);transform:translateX(100%);visibility:hidden;transition:transform .28s var(--ease),visibility .28s}.inspecting .drawer{transform:none;visibility:visible}.drawer-head{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;padding:16px 20px;border-bottom:1px solid var(--line)}.drawer-kicker{font:12px/1.5 ui-monospace,monospace;color:var(--accent);align-self:center}.drawer-head h2{grid-column:1/-1;margin:8px 0 4px;font-size:21px;line-height:1.28;font-weight:600;overflow-wrap:anywhere}.drawer-head p{grid-column:1/-1;margin:0;color:var(--muted);font-size:13px}.drawer-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:4px 20px 84px}.inspector-section{padding:16px 0;border-bottom:1px solid var(--line)}.inspector-section:last-child{border:0}.inspector-section h3{font-size:14px;margin:0 0 8px;font-weight:600}.inspector-section p,.inspector-section ul{margin:0;color:var(--muted);overflow-wrap:anywhere}.inspector-section ul{padding-left:20px}.inspector-section li+li{margin-top:6px}.formula{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0 0;font:12px/1.65 ui-monospace,Consolas,monospace}.related{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.related button{white-space:normal;text-align:left}.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.chat-launch{position:fixed;z-index:6;right:20px;bottom:16px;width:52px;height:52px;border:0;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on);box-shadow:var(--shadow)}.chat-launch .icon{width:23px;height:23px}.chat-panel{position:fixed;z-index:7;right:20px;bottom:76px;width:min(360px,calc(100vw - 24px));height:min(480px,calc(100dvh - 96px));display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px #0b112030;overflow:hidden;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .18s,visibility .18s,transform .18s}.chat-panel.open{opacity:1;visibility:visible;transform:none}.chat-head{display:flex;align-items:flex-start;gap:4px;padding:12px;border-bottom:1px solid var(--line)}.chat-head-main{flex:1}.chat-title{font-size:13px;font-weight:600}.chat-sub{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:11px}.ready-dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}.chat-body{flex:1;min-height:0;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:13px}.chat-intro{margin:0;color:var(--muted)}.quick-list{display:grid;gap:4px}.quick-list button{white-space:normal;text-align:left}.message{max-width:96%;padding:8px 10px;border-radius:8px;background:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere;align-self:flex-start}.message.user{align-self:flex-end;background:color-mix(in srgb,var(--accent) 15%,var(--paper))}.message-actions{padding:4px 0;align-self:flex-start;background:none;border:0;color:var(--accent);text-align:left;text-decoration:underline}.chat-form{display:flex;gap:8px;padding:8px;border-top:1px solid var(--line)}.chat-input{min-width:0;flex:1;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}.chat-send{background:var(--accent);color:var(--on)}
-@container (max-width:1100px){.branches{column-gap:8px}.branches>.branch-wrap>.node{min-height:96px;padding:8px}.node-title{font-size:13px}.node-desc{font-size:12px}}
-@container (max-width:760px){.branches{grid-template-columns:repeat(3,minmax(0,1fr));padding-left:12px}.branches>.branch-wrap>.node{min-height:84px}}
-@container (max-width:530px){.branches,.mode-grid .branches{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}.root-wrap{margin-bottom:28px}.root-card{padding:12px}.map-credit{display:none}}
-.mode-vertical .branches,.mode-grid .branches{padding-left:12px}.children .node{min-height:0;padding:8px}.children .node-title{font-size:13px}.children .node-desc{font-size:12px}
-@media(max-width:850px){.brand span:not(.mark){display:none}.top{gap:8px;padding:0 8px}.workspace.inspecting{grid-template-columns:minmax(0,1fr) 0}.drawer{position:absolute;inset:0 0 0 auto;width:min(380px,92vw);box-shadow:-8px 0 28px #0b112025}.chat-launch{right:12px;bottom:12px}.chat-panel{right:12px;bottom:72px}.map-controls{left:8px;bottom:12px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+:root{
+  color-scheme:light;
+  --bg:#fafafa;--paper:#ffffff;--soft:#f4f4f5;--soft-2:#e4e4e7;
+  --ink:#0f172a;--muted:#64748b;
+  --line:#e4e4e7;--line-strong:#d4d4d8;--dots:#e4e4e7;
+  --accent:#047857;--accent-hover:#065f46;--accent-ink:#ffffff;
+  --blue:#1d4ed8;--green:#15803d;--amber:#b45309;--red:#b91c1c;--violet:#6d28d9;--teal:#0e7490;
+  --shadow:0 1px 2px rgba(15,23,42,.05);
+  --shadow-lg:0 8px 24px rgba(15,23,42,.10);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --mono:ui-monospace,'JetBrains Mono',Consolas,'Courier New',monospace;
+  --sans:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',sans-serif;
+}
+[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#09090b;--paper:#18181b;--soft:#27272a;--soft-2:#3f3f46;
+  --ink:#e4e4e7;--muted:#a1a1aa;
+  --line:#27272a;--line-strong:#3f3f46;--dots:#27272a;
+  --accent:#34d399;--accent-hover:#10b981;--accent-ink:#052e16;
+  --blue:#60a5fa;--green:#4ade80;--amber:#fbbf24;--red:#f87171;--violet:#a78bfa;--teal:#22d3ee;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+  --shadow-lg:0 8px 28px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overflow-x:hidden;overscroll-behavior-x:none}
+body{
+  font:13px/1.5 var(--sans);
+  color:var(--ink);background:var(--bg);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+[hidden]{display:none!important}
+
+.app{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+
+/* ===== SHARED TOP BAR ===== */
+.top{
+  height:48px;min-height:48px;flex-shrink:0;
+  display:flex;align-items:center;gap:10px;padding:0 12px;
+  background:var(--paper);border-bottom:1px solid var(--line);
+  white-space:nowrap;z-index:10;
+}
+.brand{display:flex;align-items:center;gap:8px;flex:none;font-size:12px;font-weight:600;letter-spacing:-.01em}
+.mark{display:grid;place-items:center;width:26px;height:26px;border-radius:4px;background:var(--accent);color:var(--accent-ink);flex:none}
+.icon{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.system-switch{display:flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:5px;background:var(--soft);flex:none}
+.system-switch button{
+  height:28px;padding:0 11px;border:0;border-radius:3px;
+  background:transparent;color:var(--muted);font-weight:500;font-size:12px;
+  transition:background-color .12s,color .12s,box-shadow .12s;
+}
+.system-switch button:hover{color:var(--ink)}
+.system-switch button[aria-pressed=true]{background:var(--paper);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.tools{display:flex;align-items:center;gap:4px;min-width:0;flex:1;overflow-x:auto;scrollbar-width:none}
+.tools::-webkit-scrollbar{display:none}
+.group{display:flex;align-items:center;gap:3px;flex:none}
+.group+.group{margin-left:5px;padding-left:8px;border-left:1px solid var(--line)}
+.button{
+  height:28px;flex:none;padding:0 9px;border:1px solid var(--line);border-radius:4px;
+  background:var(--paper);color:var(--muted);font-size:11px;font-weight:500;white-space:nowrap;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  transition:background-color .12s,color .12s,border-color .12s;
+}
+.button:hover,.button[aria-pressed=true]{background:var(--soft);color:var(--ink);border-color:var(--line-strong)}
+.button:disabled{opacity:.45;cursor:not-allowed}
+.button.accent{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.button.accent:hover:not(:disabled){background:var(--accent-hover);color:var(--accent-ink)}
+.search{width:140px;height:28px;padding:0 8px;border:1px solid var(--line);border-radius:4px;background:var(--bg);font-size:11px}
+.search::placeholder{color:var(--muted)}
+.top-pill{
+  height:26px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:500;
+  border:1px solid var(--line);background:var(--soft);color:var(--muted);
+  display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+.top-pill .pip{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.top-pill.ok{color:var(--green);border-color:color-mix(in srgb,var(--green) 40%,var(--line));background:color-mix(in srgb,var(--green) 10%,var(--paper))}
+.top-pill.warn{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 40%,var(--line));background:color-mix(in srgb,var(--amber) 10%,var(--paper))}
+.top-pill.info{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 40%,var(--line));background:color-mix(in srgb,var(--teal) 10%,var(--paper))}
+.top-pill.err{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,var(--line));background:color-mix(in srgb,var(--red) 10%,var(--paper))}
+.theme-wrap{flex:none;margin-left:auto}
+.theme-toggle{position:relative;width:32px;height:32px;flex:none;border:1px solid var(--line);border-radius:4px;background:var(--paper);display:grid;place-items:center;padding:0;transition:background-color .12s,border-color .12s}
+.theme-toggle:hover{background:var(--soft);border-color:var(--line-strong)}
+.theme-toggle .icon{width:15px;height:15px;color:var(--muted)}
+.theme-toggle .icon-sun{display:block}
+.theme-toggle .icon-moon{display:none}
+.theme-toggle[aria-checked=true] .icon-sun{display:none}
+.theme-toggle[aria-checked=true] .icon-moon{display:block}
+
+/* ===== WORKSPACE SHELL ===== */
+.workspace{min-height:0;min-width:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr) 0;overflow:hidden;position:relative;transition:grid-template-columns .25s var(--ease)}
+.workspace.inspecting{grid-template-columns:minmax(0,1fr) 380px}
+
+/* ===== TAB 1: ARCHITECTURE MAP ===== */
+.map{min-width:0;min-height:0;position:relative;background:radial-gradient(var(--dots) 1px,transparent 1px) 0 0/16px 16px var(--bg)}
+.viewport{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.stage{min-height:100%;padding:20px 20px 80px;display:flex;flex-direction:column;align-items:stretch}
+.canvas{position:relative;min-height:100%;max-width:1600px;width:100%;margin:auto;display:flex;flex-direction:column;justify-content:flex-start}
+.stage.overview .canvas{justify-content:center}
+.wires{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:visible}
+.wires path{fill:none;stroke:var(--wire);stroke-width:1;opacity:.38;vector-effect:non-scaling-stroke}
+.root-wrap{display:flex;justify-content:center;margin:0 auto 28px;position:relative;z-index:1}
+.root-card,.node{position:relative;z-index:2;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow);text-align:left;transition:border-color .12s,background-color .12s}
+.root-card:hover,.node:hover{border-color:var(--line-strong)}
+.root-card{width:min(460px,100%);padding:14px 20px;text-align:center;border-top:2px solid var(--accent)}
+.root-label,.node-id{display:block;color:var(--branch,var(--accent));font:10px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.05em}
+.root-title{display:block;margin:4px 0 2px;font-size:clamp(15px,1.8vw,20px);line-height:1.25;font-weight:600;letter-spacing:-.02em}
+.root-sub{display:block;color:var(--muted);font-size:11px}
+.branches{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:start;gap:12px}
+.mode-vertical .branches{grid-template-columns:1fr;max-width:840px;margin:auto}
+.mode-grid .branches{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1100px;margin:auto}
+.branch-wrap{position:relative;z-index:1;min-width:0}
+.node{display:flex;width:100%;min-width:0;flex-direction:column;gap:4px;padding:10px 11px;border-left:2px solid var(--branch);overflow-wrap:anywhere}
+.branch-wrap>.node{min-height:96px}
+.node-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.node-title{font-size:12px;line-height:1.35;font-weight:600}
+.node-desc{color:var(--muted);font-size:11px;line-height:1.4}
+.arrow{width:7px;height:7px;flex:none;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg);transition:transform .2s var(--ease)}
+.node[aria-expanded=true] .arrow{transform:rotate(45deg)}
+.node.selected,.root-card.selected{background:var(--soft);border-color:var(--branch,var(--accent));box-shadow:0 0 0 1px var(--branch,var(--accent))}
+.node.match{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 8%,var(--paper))}
+.children{display:flex;flex-direction:column;gap:6px;min-width:0;margin:8px 0 0 8px;padding:0 0 2px 10px;border-left:1px solid var(--line)}
+.children:not([hidden]){animation:reveal .18s var(--ease)}
+@keyframes reveal{from{opacity:.5}to{opacity:1}}
+.algorithm-list{max-height:60vh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scroll-behavior:smooth}
+.children .node{min-height:0;padding:8px 9px}
+.children .node-title{font-size:11.5px}
+.mode-vertical .branch-wrap>.node{min-height:0}
+.mode-grid .branch-wrap>.node{min-height:88px}
+.focus-dim{opacity:.25}
+
+.map-controls{position:fixed;z-index:4;left:16px;bottom:16px;display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--line);border-radius:6px;background:var(--paper);box-shadow:var(--shadow-lg)}
+.map-controls .button{min-width:28px;height:26px;padding:0 6px}
+.zoom-value{min-width:40px;text-align:center;color:var(--muted);font:11px var(--mono);font-variant-numeric:tabular-nums}
+
+/* ===== INSPECTOR DRAWER ===== */
+.drawer{min-width:0;display:flex;flex-direction:column;overflow:hidden;background:var(--paper);border-left:1px solid var(--line)}
+.drawer:not([hidden]){animation:drawer-rise .22s ease-out}
+@keyframes drawer-rise{from{transform:translateY(16px);opacity:.85}to{transform:translateY(0);opacity:1}}
+.drawer-head{padding:16px 20px;border-bottom:1px solid var(--line)}
+.drawer-head-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.drawer-kicker{color:var(--muted);font:10px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.drawer-head h2{margin:8px 0 4px;font-size:17px;line-height:1.3;font-weight:600;letter-spacing:-.01em}
+.drawer-head p{margin:0;color:var(--muted);font-size:12px}
+.drawer-body{min-height:0;overflow:auto;padding:0 20px 24px}
+.inspector-section{padding:16px 0;border-bottom:1px solid var(--line)}
+.inspector-section:last-child{border-bottom:0}
+.inspector-section h3{margin:0 0 8px;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.inspector-section p,.inspector-section ul{margin:0;color:var(--ink);font-size:12.5px;line-height:1.55}
+.inspector-section ul{padding-left:18px}
+.inspector-section li+li{margin-top:6px}
+.formula{margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:var(--soft);font:11.5px/1.65 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+.related{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+
+/* ===== TAB 2: BRIEFING ===== */
+.briefing{min-height:0;min-width:0;overflow:auto;scroll-behavior:smooth;background:var(--bg)}
+.briefing-inner{max-width:920px;margin:0 auto;padding:36px 28px 120px}
+.briefing-heading{margin-bottom:28px}
+.eyebrow{margin:0 0 8px;color:var(--muted);font:10px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.briefing-heading h1{margin:0;font-size:clamp(24px,3vw,34px);line-height:1.15;font-weight:700;letter-spacing:-.03em}
+.briefing-heading p{max-width:680px;margin:10px 0 0;color:var(--muted);font-size:14px;line-height:1.55}
+.jumpbar{position:sticky;top:0;z-index:3;display:flex;gap:4px;overflow-x:auto;padding:10px 0 12px;background:var(--bg);scrollbar-width:thin;border-bottom:1px solid var(--line);margin-bottom:12px}
+.jumpbar a{flex:none;padding:5px 9px;border:1px solid var(--line);border-radius:4px;background:var(--paper);color:var(--muted);font-size:11px;text-decoration:none;transition:color .12s,border-color .12s}
+.jumpbar a:hover{color:var(--ink);border-color:var(--line-strong)}
+.cards{display:grid;gap:8px}
+.brief-card{overflow:hidden;border:1px solid var(--line);border-radius:4px;background:var(--paper);scroll-margin-top:68px;transition:border-color .12s}
+.brief-card:hover{border-color:var(--line-strong)}
+.card-toggle{width:100%;min-height:76px;display:grid;grid-template-columns:38px minmax(0,1fr) 16px;align-items:center;gap:12px;padding:14px 16px;border:0;background:transparent;text-align:left}
+.card-number{font:11px var(--mono);color:var(--muted)}
+.card-title{display:block;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.card-summary{display:block;margin-top:3px;color:var(--muted);font-size:12px}
+.card-chevron{width:8px;height:8px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);transition:transform .2s}
+.brief-card.open .card-chevron{transform:rotate(225deg)}
+.card-panel{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .35s ease,opacity .25s ease}
+.brief-card.open .card-panel{grid-template-rows:1fr;opacity:1}
+.card-panel-inner{min-height:0;overflow:hidden}
+.card-content{padding:0 20px 18px 66px;color:var(--ink);font-size:13px;line-height:1.6}
+.card-content h3{margin:18px 0 8px;color:var(--ink);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.card-content h3:first-child{margin-top:4px}
+.card-content p{margin:8px 0}
+.card-content ul,.card-content ol{padding-left:20px;margin:8px 0}
+.card-content li+li{margin-top:5px}
+.card-content strong{color:var(--ink);font-weight:600}
+.table-wrap{overflow-x:auto;margin:12px 0;border:1px solid var(--line);border-radius:4px}
+.content-table{width:100%;border-collapse:collapse;font-size:12px}
+.content-table th,.content-table td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.content-table tr:last-child td{border-bottom:0}
+.content-table th{background:var(--soft);color:var(--ink);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.card-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:12px 0 0;margin-top:12px;border-top:1px solid var(--line)}
+.collapse-card{min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:4px;background:var(--paper);color:var(--muted);font-size:11.5px;font-weight:500;transition:background-color .12s,color .12s,border-color .12s}
+.collapse-card:hover{background:var(--soft);color:var(--ink);border-color:var(--line-strong)}
+.collapse-card.accent{background:color-mix(in srgb,var(--accent) 10%,var(--paper));color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.collapse-card.accent:hover{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+.math-inline{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:1.08em;font-variant-numeric:lining-nums;white-space:nowrap;color:var(--ink)}
+.math-inline sub,.math-inline sup{font-size:.72em;line-height:0;position:relative;vertical-align:baseline}
+.math-inline sub{bottom:-.3em}.math-inline sup{top:-.5em}
+.equation-list{display:grid;gap:7px;margin:10px 0;padding:11px 14px;border-left:3px solid var(--accent);border-radius:0 4px 4px 0;background:var(--soft);overflow-x:auto}
+.equation{min-width:max-content;font:15px/1.65 "Cambria Math","STIX Two Math","Times New Roman",serif;color:var(--ink);font-variant-numeric:lining-nums}
+.equation sub,.equation sup{font-size:.72em;line-height:0;position:relative;vertical-align:baseline}
+.equation sub{bottom:-.3em}.equation sup{top:-.5em}
+.content-table td .math-inline{white-space:normal}
+
+/* ===== TAB 3: TT1 SIMULATOR (UNIFIED DESIGN SYSTEM) ===== */
+.tt1-view{
+  min-height:0;min-width:0;height:100%;
+  background:radial-gradient(var(--dots) 1px,transparent 1px) 0 0/16px 16px var(--bg);
+  overflow:hidden;display:flex;flex-direction:column;
+}
+.tt1-layout{
+  flex:1;min-height:0;min-width:0;
+  display:grid;
+  grid-template-columns:304px minmax(400px,1fr) 326px;
+  gap:10px;padding:10px;
+  overflow:hidden;
+}
+.tt1-col{
+  display:flex;flex-direction:column;gap:10px;
+  min-height:0;min-width:0;overflow-y:auto;scrollbar-width:thin;
+  padding-right:1px;
+}
+.tt1-card{
+  background:var(--paper);border:1px solid var(--line);
+  border-radius:4px;box-shadow:var(--shadow);padding:12px;
+}
+.tt1-card-title{
+  margin:0 0 10px;font-size:11px;font-weight:600;
+  text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.tt1-card-title .tt1-title-text{color:var(--ink);font-weight:600}
+.tt1-step{
+  background:var(--bg);border:1px solid var(--line);
+  border-radius:4px;padding:9px;margin-bottom:8px;
+}
+.tt1-step:last-child{margin-bottom:0}
+.tt1-step-label{
+  font-size:11px;font-weight:600;color:var(--ink);
+  margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:6px;
+}
+.tt1-step-num{
+  display:inline-grid;place-items:center;width:16px;height:16px;
+  border-radius:3px;background:var(--soft);border:1px solid var(--line-strong);
+  font:10px var(--mono);color:var(--accent);margin-right:5px;flex:none;
+}
+.tt1-step-head{display:flex;align-items:center;min-width:0}
+.tt1-row-2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tt1-field label{display:block;font-size:10.5px;color:var(--muted);margin-bottom:3px}
+.tt1-field select,.tt1-field input[type=number]{
+  width:100%;height:30px;padding:0 8px;
+  background:var(--paper);color:var(--ink);
+  border:1px solid var(--line-strong);border-radius:4px;
+  font-size:12px;font-weight:500;font-variant-numeric:tabular-nums;
+  transition:border-color .12s;
+}
+.tt1-field select:hover,.tt1-field input[type=number]:hover{border-color:var(--muted)}
+.tt1-btn{
+  width:100%;min-height:32px;padding:0 10px;
+  border:1px solid var(--line-strong);border-radius:4px;
+  background:var(--paper);color:var(--ink);
+  font-size:11.5px;font-weight:500;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  transition:background-color .12s,border-color .12s,color .12s,box-shadow .12s;
+}
+.tt1-btn:hover:not(:disabled){background:var(--soft);border-color:var(--muted)}
+.tt1-btn:disabled{opacity:.42;cursor:not-allowed}
+.tt1-btn.sm{min-height:24px;padding:0 7px;font-size:10.5px}
+.tt1-btn.inline{width:auto;flex:none}
+.tt1-btn.primary{
+  min-height:36px;font-size:12.5px;font-weight:600;
+  background:var(--red);border-color:var(--red);color:#fff;
+}
+[data-theme=dark] .tt1-btn.primary{background:#dc2626;border-color:#ef4444;color:#fff}
+.tt1-btn.primary:hover:not(:disabled){filter:brightness(.92)}
+.tt1-btn.pulse{box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 30%,transparent)}
+.tt1-btn.active-tool{
+  border-color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 12%,var(--paper));
+  color:var(--accent);font-weight:600;
+}
+.tt1-btn.reveal-on{
+  border-color:var(--green);
+  background:color-mix(in srgb,var(--green) 14%,var(--paper));
+  color:var(--green);font-weight:600;
+}
+.tt1-status-pill{
+  margin-top:6px;padding:6px 8px;border-radius:4px;
+  font-size:11px;line-height:1.4;
+  background:var(--paper);border:1px dashed var(--line-strong);color:var(--muted);
+}
+.tt1-status-pill.ready{
+  border-style:solid;border-color:color-mix(in srgb,var(--green) 45%,var(--line));
+  color:var(--green);background:color-mix(in srgb,var(--green) 8%,var(--paper));
+}
+.tt1-status-pill.scanning{
+  border-style:solid;border-color:color-mix(in srgb,var(--teal) 45%,var(--line));
+  color:var(--teal);background:color-mix(in srgb,var(--teal) 8%,var(--paper));
+}
+.tt1-hint{color:var(--muted);font-size:10.5px;line-height:1.42;margin-top:5px}
+.tt1-check{
+  display:flex;align-items:center;gap:7px;margin-top:8px;
+  font-size:11.5px;color:var(--ink);cursor:pointer;user-select:none;
+}
+.tt1-check input{accent-color:var(--accent);width:14px;height:14px;margin:0}
+
+.tt1-details{
+  background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 9px;
+}
+.tt1-details summary{
+  cursor:pointer;font-size:11.5px;font-weight:600;color:var(--ink);list-style:none;
+  display:flex;align-items:center;gap:5px;user-select:none;
+}
+.tt1-details summary::-webkit-details-marker{display:none}
+.tt1-details summary::before{content:"▸";color:var(--accent);font-size:11px;transition:transform .15s}
+.tt1-details[open] summary::before{transform:rotate(90deg)}
+
+/* TT1 Map Card */
+.tt1-map-card{
+  display:flex;flex-direction:column;min-height:0;min-width:0;padding:10px;gap:8px;
+}
+.tt1-map-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+}
+.tt1-map-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--ink)}
+.tt1-map-toolbar{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.tt1-coord-readout{
+  font:11px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums;
+  padding:0 6px;
+}
+.tt1-map-wrap{
+  position:relative;flex:1;min-height:360px;min-width:0;
+  background:var(--bg);border:1px solid var(--line-strong);border-radius:4px;overflow:hidden;
+}
+#mapCanvas{width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+#mapCanvas.grabbing{cursor:grabbing}
+.tt1-map-hint{
+  position:absolute;left:10px;top:10px;pointer-events:none;
+  background:color-mix(in srgb,var(--paper) 92%,transparent);
+  border:1px solid var(--line-strong);box-shadow:var(--shadow);
+  padding:4px 9px;border-radius:4px;font-size:11px;color:var(--ink);
+  backdrop-filter:blur(4px);
+}
+.tt1-map-zoom{
+  position:absolute;left:10px;bottom:10px;
+  display:inline-flex;align-items:center;gap:2px;padding:3px;
+  background:color-mix(in srgb,var(--paper) 94%,transparent);
+  border:1px solid var(--line-strong);border-radius:5px;box-shadow:var(--shadow-lg);
+}
+.tt1-map-zoom .button{min-width:26px;height:24px;padding:0 6px;font-size:11px}
+.tt1-map-zoom output{min-width:42px;text-align:center;color:var(--muted);font:10.5px var(--mono);font-variant-numeric:tabular-nums}
+.tt1-legend{
+  display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11px;color:var(--muted);
+  padding-top:2px;
+}
+.tt1-legend span{display:inline-flex;align-items:center;gap:5px}
+.tt1-dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}
+
+/* TT1 Right column */
+.tt1-verify{
+  padding:8px 10px;border-radius:4px;font-size:11.5px;font-weight:500;line-height:1.45;
+  border:1px solid var(--line);background:var(--soft);color:var(--ink);margin-bottom:8px;
+}
+.tt1-verify.pass{
+  background:color-mix(in srgb,var(--green) 11%,var(--paper));
+  border-color:color-mix(in srgb,var(--green) 45%,var(--line));color:var(--green);font-weight:600;
+}
+.tt1-verify.fail{
+  background:color-mix(in srgb,var(--red) 11%,var(--paper));
+  border-color:color-mix(in srgb,var(--red) 45%,var(--line));color:var(--red);font-weight:600;
+}
+.tt1-verify.blind{
+  background:color-mix(in srgb,var(--teal) 10%,var(--paper));
+  border-color:color-mix(in srgb,var(--teal) 45%,var(--line));color:var(--teal);font-weight:500;
+}
+.tt1-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tt1-stat{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:7px 8px;min-width:0}
+.tt1-stat .k{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.tt1-stat .v{font:600 13px/1.3 var(--mono);color:var(--ink);margin-top:2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tt1-stat.span2{grid-column:span 2}
+.tt1-stat.highlight{border-color:color-mix(in srgb,var(--red) 40%,var(--line));background:color-mix(in srgb,var(--red) 6%,var(--bg))}
+.tt1-stat.highlight .v{color:var(--red)}
+.tt1-stat.purple .v{color:var(--violet)}
+.tt1-stat.emerald .v{color:var(--green)}
+#polarCanvas{
+  width:100%;height:186px;display:block;
+  background:var(--bg);border:1px solid var(--line);border-radius:4px;
+}
+.tt1-formula{
+  margin:0;padding:9px 10px;border:1px solid var(--line);border-radius:4px;
+  background:var(--soft);font:11px/1.55 var(--mono);color:var(--ink);
+  white-space:pre-wrap;overflow-wrap:anywhere;max-height:190px;overflow-y:auto;
+}
+.tt1-log-list{
+  max-height:132px;overflow-y:auto;font-size:11px;
+  background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:4px 8px;
+}
+.tt1-log-item{padding:4px 0;border-bottom:1px solid var(--line);color:var(--ink);line-height:1.4}
+.tt1-log-item:last-child{border-bottom:0}
+.tt1-log-time{font:10.5px var(--mono);color:var(--muted);margin-right:4px}
+
+/* ===== PHÙ ĐỔNG AI CHAT ===== */
+.chat-launcher{
+  position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:20;
+  min-height:44px;padding:0 16px;border:1px solid var(--accent);border-radius:8px;
+  background:var(--accent);color:var(--accent-ink);font-weight:600;box-shadow:var(--shadow-lg);
+}
+.chat-panel{
+  position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(72px,calc(env(safe-area-inset-bottom) + 64px));z-index:21;
+  width:min(360px,calc(100vw - 32px));height:min(480px,calc(100dvh - 100px));
+  display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line-strong);border-radius:12px;
+  background:var(--paper);color:var(--ink);box-shadow:var(--shadow-lg);
+}
+.chat-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.chat-title{margin:0;font-size:14px;font-weight:600}
+.chat-status{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11px;white-space:nowrap}
+.chat-status::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--amber)}
+.chat-status.online::before{background:var(--green)}
+.chat-head-actions{display:flex;align-items:center;gap:8px}
+.chat-icon-button{width:40px;height:40px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--muted)}
+.chat-messages{flex:1;min-height:0;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}
+.chat-message{max-width:90%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.chat-message.user{align-self:flex-end;background:color-mix(in srgb,var(--accent) 12%,var(--paper));border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+.chat-message.assistant{align-self:flex-start}
+.chat-source{display:block;margin-top:6px;color:var(--muted);font:11px var(--mono)}
+.chat-chips{display:flex;gap:8px;overflow-x:auto;padding:0 12px 12px;scrollbar-width:thin}
+.chat-chip{min-height:40px;flex:none;padding:0 12px;border:1px solid var(--line);border-radius:20px;background:var(--paper);color:var(--muted);font-size:12px}
+.chat-compose{display:flex;align-items:flex-end;gap:8px;padding:12px;border-top:1px solid var(--line);padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.chat-input{flex:1;min-width:0;max-height:112px;min-height:44px;resize:none;padding:10px 12px;border:1px solid var(--line-strong);border-radius:8px;background:var(--bg);color:var(--ink);font:13px/1.4 var(--sans)}
+.chat-send{min-width:48px;min-height:44px;padding:0 14px;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:600}
+.chat-send:disabled{opacity:.5;cursor:wait}
+.chat-panel[hidden],.chat-launcher[hidden]{display:none}
+@media(min-width:961px){
+  .app:has(.workspace.inspecting)~.chat-panel{right:396px}
+  .app:has(.workspace.inspecting)~.chat-launcher{right:396px}
+}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:1240px){
+  .top{gap:6px;padding:0 8px}
+  .brand>span:last-child{font-size:11px}
+  .system-switch button{padding:0 9px;font-size:11.5px}
+  .search{width:108px}
+  .tools .button{padding-inline:7px;font-size:10.5px}
+}
+@media(max-width:767px){
+  .tools{overflow-x:auto;white-space:nowrap;overscroll-behavior-x:contain}
+  .tools .button{min-height:44px}
+  .viewport{touch-action:pan-x pan-y}
+}
+@media(max-width:1120px){
+  .tt1-view{overflow-y:auto}
+  .tt1-layout{
+    grid-template-columns:1fr;height:auto;overflow:visible;
+  }
+  .tt1-col{overflow:visible}
+  .tt1-map-wrap{min-height:440px}
+}
+@media(max-width:960px){
+  .brand>span:last-child{display:none}
+  .workspace.inspecting{grid-template-columns:minmax(0,1fr) 0}
+  .drawer{position:absolute;inset:0 0 0 auto;width:min(380px,94vw);z-index:8;box-shadow:-8px 0 24px rgba(0,0,0,.14)}
+  .branches{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .branch-wrap>.node{min-height:84px}
+}
+@media(max-width:640px){
+  .top{height:auto;min-height:48px;flex-wrap:wrap;gap:4px;padding:4px 8px}
+  .system-switch{max-width:calc(100vw - 88px);overflow-x:auto}
+  .system-switch button{min-height:40px;padding:0 8px;font-size:11px}
+  .top>.tools{order:3;flex-basis:100%;min-height:44px}
+  .tools .group{gap:4px}
+  .button{min-height:44px;padding:0 10px}
+  .search{height:40px;min-width:120px}
+  .theme-toggle{width:40px;height:40px}
+  .theme-wrap{margin-left:0}
+  .stage{padding:16px 12px 104px}
+  .branches,.mode-grid .branches{grid-template-columns:minmax(0,1fr);gap:8px}
+  .root-wrap{margin-bottom:16px}
+  .root-card{padding:12px 16px}
+  .branch-wrap>.node{min-height:64px;padding:12px}
+  .briefing-inner{padding:24px 16px 100px}
+  .card-toggle{min-height:68px;grid-template-columns:30px minmax(0,1fr) 14px;padding:12px;gap:8px}
+  .card-content{padding:0 14px 14px 46px}
+  .map-controls{left:max(8px,env(safe-area-inset-left));bottom:calc(max(8px,env(safe-area-inset-bottom)) + 56px)}
+  .map-controls .button{min-width:44px;height:44px}
+  .tt1-layout{padding:8px;gap:8px}
+  .tt1-map-wrap{min-height:360px}
+  .drawer{position:fixed;inset:auto 0 0;width:100%;height:80dvh;max-height:85dvh;z-index:18;border:1px solid var(--line);border-radius:14px 14px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.14);padding-bottom:env(safe-area-inset-bottom)}
+  .drawer-head{padding:12px 16px}
+  .drawer-body{padding:0 16px 20px}
+  .chat-launcher{right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}
+}
+@media(max-width:639px){
+  .chat-panel{inset:auto 0 0;width:100%;height:min(86dvh,760px);max-height:86dvh;border-radius:14px 14px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+  .chat-head{padding:10px 14px}
+  .chat-icon-button{width:44px;height:44px}
+  .chat-messages{padding:12px}
+  .chat-chips{flex-wrap:nowrap;white-space:nowrap}
+  .chat-compose{padding:10px 12px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+  .chat-input{scroll-margin-bottom:20px}
+}
+@media(max-width:380px){
+  .brand{display:none}
+  .system-switch{max-width:calc(100vw - 64px)}
+  .system-switch button{padding:0 7px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
 </style>
 </head>
 <body>
 <div class="app">
-<header class="top">
-  <div class="brand"><span class="mark" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 21s7-4.2 7-10V5l-7-3-7 3v6c0 5.8 7 10 7 10Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></span><span>RESCUEMAP &amp; SOS BEACON</span></div>
-  <nav class="tools" aria-label="Công cụ sơ đồ">
-    <div class="group"><button class="button" id="collapse">Thu gọn</button><button class="button" id="expand">Mở rộng</button></div>
-    <div class="group"><button class="button" data-mode="horizontal" aria-pressed="true">Ngang</button><button class="button" data-mode="vertical" aria-pressed="false">Dọc</button><button class="button" data-mode="grid" aria-pressed="false">Thẻ</button><button class="button" id="focus" aria-pressed="false">Tập trung</button></div>
-    <div class="group"><input id="search" class="search" type="search" placeholder="Tìm TT1, LoRa…" aria-label="Tìm trong sơ đồ"><button class="button" id="fit">Căn giữa</button></div>
-  </nav>
-  <button class="sky-toggle" id="theme" role="switch" aria-checked="false" aria-label="Giao diện tối" title="Chuyển sáng / tối"><span class="sky-track"><span class="stars"></span><span class="cloud"></span></span><span class="sky-orb"><span class="moon-cut"></span></span></button>
-</header>
-<main class="workspace" id="workspace">
-  <section class="map" aria-label="Sơ đồ kiến trúc tương tác">
-    <div class="viewport" id="viewport" tabindex="0" aria-label="Vùng cuộn sơ đồ"><div class="stage overview" id="stage"><div class="canvas" id="canvas">
-      <svg class="wires" id="wires" aria-hidden="true"></svg>
-      <div class="root-wrap"><button class="root-card" id="root" aria-controls="branches drawer"><span class="root-label">Kiến trúc hệ thống</span><span class="root-title">RESCUEMAP &amp; SOS BEACON</span><span class="root-sub">Hệ thống cứu hộ, cứu nạn thiên tai đa tầng — Mô hình “Vừa Dân – Vừa Cơ quan”</span></button></div>
-      <div class="branches" id="branches"></div>
-    </div></div></div>
-    <div class="map-controls" aria-label="Thu phóng"><button class="button" id="zoomOut" aria-label="Thu nhỏ">−</button><output class="zoom-value" id="zoomValue">100%</output><button class="button" id="zoomIn" aria-label="Phóng to">+</button><button class="button" id="zoomReset" aria-label="Vừa khít" title="Vừa khít">⌗</button><span class="summary" id="summary" aria-live="polite">6 nhánh · 0 đang mở</span></div>
-    <div class="map-credit">Đối chiếu kientruc.md · Unslop by <a href="https://x.com/heydamir" target="_blank" rel="noreferrer">@heydamir</a> · CC BY 4.0</div><span class="sr-only" id="matches" role="status"></span>
-  </section>
-  <aside class="drawer" id="drawer" aria-labelledby="drawerTitle" aria-hidden="true" inert><header class="drawer-head"><div class="drawer-kicker" id="drawerKicker"></div><button id="drawerClose" class="button" aria-label="Đóng giải thích">✕</button><h2 id="drawerTitle"></h2><p id="drawerDesc"></p></header><div class="drawer-body" id="drawerBody" tabindex="0"></div></aside>
-</main>
+  <!-- ===== UNIFIED HEADER ===== -->
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 21s7-4.2 7-10V5l-7-3-7 3v6c0 5.8 7 10 7 10Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg>
+      </span>
+      <span>RESCUEMAP &amp; SOS BEACON</span>
+    </div>
+
+    <nav class="system-switch" aria-label="Chọn phân hệ hiển thị">
+      <button id="mapTab" aria-pressed="true">Sơ đồ</button>
+      <button id="briefTab" aria-pressed="false">Thuyết minh</button>
+      <button id="tt1Tab" aria-pressed="false">Mô phỏng TT1</button>
+    </nav>
+
+    <!-- Tools for Sơ đồ -->
+    <nav class="tools" id="mapTools" aria-label="Công cụ sơ đồ">
+      <div class="group">
+        <button class="button" id="collapse">Thu gọn</button>
+        <button class="button" id="expand">Mở rộng</button>
+      </div>
+      <div class="group">
+        <button class="button" data-mode="horizontal" aria-pressed="true">Ngang</button>
+        <button class="button" data-mode="vertical" aria-pressed="false">Dọc</button>
+        <button class="button" data-mode="grid" aria-pressed="false">Thẻ</button>
+        <button class="button" id="focus" aria-pressed="false">Tập trung</button>
+      </div>
+      <div class="group">
+        <input id="mapSearch" class="search" type="search" placeholder="Tìm nhanh" aria-label="Tìm trong sơ đồ">
+        <button class="button" id="fit">Căn giữa</button>
+      </div>
+    </nav>
+
+    <!-- Tools for Thuyết minh -->
+    <nav class="tools" id="briefTools" aria-label="Công cụ thuyết minh" hidden>
+      <div class="group">
+        <button class="button" id="openAll">Mở tất cả</button>
+        <button class="button" id="closeAll">Thu gọn tất cả</button>
+      </div>
+      <div class="group">
+        <input id="briefSearch" class="search" type="search" placeholder="Tìm bài" aria-label="Tìm trong bài thuyết minh">
+        <span class="top-pill">6 phần</span>
+      </div>
+    </nav>
+
+    <!-- Tools for Mô phỏng TT1 -->
+    <nav class="tools" id="tt1Tools" aria-label="Trạng thái và thao tác nhanh TT1" hidden>
+      <div class="group">
+        <span class="top-pill warn" id="victimBadge"><span class="pip"></span><span>Chưa đặt nạn nhân</span></span>
+        <span class="top-pill info" id="cycleBadge">Nhịp 1 • T+0 phút</span>
+      </div>
+      <div class="group">
+        <button class="button" id="tt1TopReset">Đặt lại</button>
+        <button class="button" id="tt1TopExport" disabled>Xuất JSON</button>
+      </div>
+    </nav>
+
+    <div class="theme-wrap">
+      <button class="theme-toggle" id="theme" role="switch" aria-checked="false" aria-label="Giao diện tối" title="Chuyển sáng hoặc tối">
+        <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== MAIN WORKSPACE ===== -->
+  <main class="workspace" id="workspace">
+    <!-- TAB 1: ARCHITECTURE DIAGRAM -->
+    <section class="map" id="mapView" aria-label="Sơ đồ kiến trúc tương tác">
+      <div class="viewport" id="viewport" tabindex="0" aria-label="Vùng cuộn sơ đồ">
+        <div class="stage overview" id="stage">
+          <div class="canvas" id="canvas">
+            <svg class="wires" id="wires" aria-hidden="true"></svg>
+            <div class="root-wrap">
+              <button class="root-card" id="root">
+                <span class="root-label">Kiến trúc tổng thể · 4 phân hệ</span>
+                <span class="root-title">RESCUEMAP &amp; SOS BEACON</span>
+                <span class="root-sub">Hạ tầng số bổ trợ cứu nạn, cứu hộ · “Vừa Dân – Vừa Cơ quan”</span>
+              </button>
+            </div>
+            <div class="branches" id="branches"></div>
+          </div>
+        </div>
+      </div>
+      <div class="map-controls" id="mapControls">
+        <button class="button" id="zoomOut" aria-label="Thu nhỏ">−</button>
+        <output class="zoom-value" id="zoomValue">100%</output>
+        <button class="button" id="zoomIn" aria-label="Phóng to">+</button>
+        <button class="button" id="zoomReset">Căn giữa</button>
+      </div>
+    </section>
+
+    <!-- INSPECTOR DRAWER (FOR TAB 1) -->
+    <aside class="drawer" id="drawer" aria-label="Giải thích chi tiết" hidden>
+      <header class="drawer-head">
+        <div class="drawer-head-top">
+          <div class="drawer-kicker" id="drawerKicker"></div>
+          <button id="drawerClose" class="button" aria-label="Đóng giải thích">Đóng</button>
+        </div>
+        <h2 id="drawerTitle"></h2>
+        <p id="drawerDesc"></p>
+      </header>
+      <div class="drawer-body" id="drawerBody"></div>
+    </aside>
+
+    <!-- TAB 2: BRIEFING -->
+    <section class="briefing" id="briefing" aria-label="Bài thuyết minh" hidden>
+      <div class="briefing-inner">
+        <header class="briefing-heading">
+          <p class="eyebrow">Hồ sơ dự án · RESCUEMAP &amp; SOS BEACON</p>
+          <h1>Bài thuyết minh</h1>
+          <p>Hệ thống thuật toán hỗ trợ cảnh báo vùng nguy hiểm và định vị nạn nhân mất GPS trong cứu nạn, cứu hộ</p>
+        </header>
+        <nav class="jumpbar" aria-label="Nhảy nhanh tới phần">
+          <a href="#part-1">01 Mục tiêu</a>
+          <a href="#part-2">02 Ý nghĩa</a>
+          <a href="#part-3">03 Tính mới</a>
+          <a href="#part-4">04 Thuật toán</a>
+          <a href="#part-5">05 Kiến trúc</a>
+          <a href="#part-6">06 Kết luận</a>
+        </nav>
+        <div class="cards" id="cards"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TT1 WEB TEST SIMULATOR -->
+    <section class="tt1-view" id="tt1View" aria-label="Mô phỏng kiểm thử thuật toán TT1 NO_GPS" hidden>
+      <div class="tt1-layout">
+        <!-- Cột trái: Điều khiển -->
+        <div class="tt1-col">
+          <div class="tt1-card">
+            <h2 class="tt1-card-title">
+              <span class="tt1-title-text">Thiết lập kiểm thử mù</span>
+              <span>Blind Test</span>
+            </h2>
+
+            <div class="tt1-step">
+              <div class="tt1-step-label">
+                <span class="tt1-step-head"><span class="tt1-step-num">1</span>Trạm cố định O(x₀, y₀) [m]</span>
+                <button class="tt1-btn sm inline" id="toolNode1Btn">Chấm trên bản đồ</button>
+              </div>
+              <div class="tt1-row-2">
+                <div class="tt1-field">
+                  <label for="node1X">Hoành độ x₀ (0–2000)</label>
+                  <input type="number" id="node1X" min="0" max="2000" step="10" value="600">
+                </div>
+                <div class="tt1-field">
+                  <label for="node1Y">Tung độ y₀ (0–2000)</label>
+                  <input type="number" id="node1Y" min="0" max="2000" step="10" value="600">
+                </div>
+              </div>
+            </div>
+
+            <div class="tt1-step">
+              <div class="tt1-step-label">
+                <span class="tt1-step-head"><span class="tt1-step-num">2</span>Bù trễ cực đại k [m]</span>
+                <button class="tt1-btn sm inline" id="suggestKBtn" title="Điền thử giá trị gợi ý theo địa hình">Gợi ý k</button>
+              </div>
+              <div class="tt1-row-2">
+                <div class="tt1-field">
+                  <label for="kInput">Giá trị k tự nhập (m)</label>
+                  <input type="number" id="kInput" min="0" max="500" step="5" value="45">
+                </div>
+                <div class="tt1-field">
+                  <label for="envSelect">Địa hình giả lập sóng</label>
+                  <select id="envSelect">
+                    <option value="DONGBANG">Đồng bằng (n=2.20)</option>
+                    <option value="DOI" selected>Đồi núi (n=2.55)</option>
+                    <option value="RUNG">Rừng rậm (n=2.85)</option>
+                    <option value="KHENUI">Khe núi (n=3.15)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="tt1-hint">Sửa <strong>k</strong> bất cứ lúc nào — vòng tròn bao sẽ tự co giãn theo <strong>R<sub>vùng</sub> = r + k</strong>.</div>
+            </div>
+
+            <div class="tt1-step">
+              <div class="tt1-step-label">
+                <span class="tt1-step-head"><span class="tt1-step-num">3</span>Chọn nạn nhân (tự ẩn)</span>
+              </div>
+              <button class="tt1-btn active-tool" id="toolVictimBtn">Chấm nạn nhân lên bản đồ</button>
+              <div class="tt1-status-pill" id="victimStatus">Bấm 1 điểm bất kỳ trên bản đồ để đặt nạn nhân. Điểm sẽ chớp nhẹ rồi tự ẩn ngay.</div>
+            </div>
+
+            <div class="tt1-step">
+              <div class="tt1-step-label">
+                <span class="tt1-step-head"><span class="tt1-step-num">4</span>Quét ăng-ten &amp; khoanh vùng</span>
+              </div>
+              <button class="tt1-btn primary" id="scanBtn" disabled>Quét 360° &amp; Vẽ vòng khoanh tròn</button>
+              <div class="tt1-row-2" style="margin-top:6px">
+                <button class="tt1-btn sm" id="revealBtn" disabled>Hiện nạn nhân thật</button>
+                <button class="tt1-btn sm" id="resetBtn">Đặt lại</button>
+              </div>
+              <label class="tt1-check"><input type="checkbox" id="zoomToggle"> Phóng to vào vòng tròn sau khi quét</label>
+            </div>
+          </div>
+
+          <div class="tt1-card" style="padding:9px 10px">
+            <details class="tt1-details">
+              <summary>Tùy chọn nâng cao (Node 2 cơ động / JSON)</summary>
+              <div style="margin-top:8px">
+                <label class="tt1-check" style="margin-top:0"><input type="checkbox" id="node2Toggle"> Bật Node 2 dã chiến (cắt giao vùng)</label>
+                <div class="tt1-row-2" style="margin-top:7px">
+                  <button class="tt1-btn sm" id="toolNode2Btn">Chấm Node 2</button>
+                  <button class="tt1-btn sm" id="nextCycleBtn">+5 phút (Quét lại)</button>
+                </div>
+                <button class="tt1-btn sm" id="exportBtn" style="margin-top:6px" disabled>Xuất kết quả JSON</button>
+                <div class="tt1-hint">Mô phỏng thu hẹp vùng tìm kiếm ở nhịp +5 phút: bật Node 2, bấm vị trí mới rồi quét lại.</div>
+              </div>
+            </details>
+          </div>
+
+          <div class="tt1-card">
+            <h2 class="tt1-card-title"><span class="tt1-title-text">Nhật ký thao tác</span></h2>
+            <div class="tt1-log-list" id="logList"></div>
+          </div>
+        </div>
+
+        <!-- Cột giữa: Bản đồ -->
+        <div class="tt1-card tt1-map-card">
+          <div class="tt1-map-head">
+            <span class="tt1-map-title">Bản đồ tọa độ 2 km × 2 km (Chuẩn 0° Bắc)</span>
+            <div class="tt1-map-toolbar">
+              <span class="tt1-coord-readout" id="mapTooltip">Rê chuột xem tọa độ</span>
+              <button class="button" id="zoomQuickBtn">Phóng to vùng</button>
+            </div>
+          </div>
+          <div class="tt1-map-wrap" id="tt1MapWrap">
+            <canvas id="mapCanvas"></canvas>
+            <div class="tt1-map-hint" id="mapGuide">Chế độ: Bấm lên bản đồ để đặt nạn nhân (tự ẩn sau 0,6s) · Kéo để di chuyển · Cuộn để zoom</div>
+            <div class="tt1-map-zoom">
+              <button class="button" id="tt1MapZoomOut" aria-label="Thu nhỏ bản đồ">−</button>
+              <output id="tt1ZoomLabel">100%</output>
+              <button class="button" id="tt1MapZoomIn" aria-label="Phóng to bản đồ">+</button>
+              <button class="button" id="tt1MapReset">Toàn bản đồ</button>
+            </div>
+          </div>
+          <div class="tt1-legend">
+            <span><i class="tt1-dot" style="background:var(--teal)"></i>Trạm O (Node 1)</span>
+            <span><i class="tt1-dot" style="background:var(--red)"></i>Vòng bao R<sub>vùng</sub> = r + k</span>
+            <span><i class="tt1-dot" style="background:#eab308"></i>Bán kính sai số r (1°)</span>
+            <span><i class="tt1-dot" style="background:var(--amber)"></i>Node 2</span>
+            <span><i class="tt1-dot" style="background:var(--violet)"></i>Vùng cắt giao</span>
+            <span><i class="tt1-dot" style="background:var(--accent)"></i>Nạn nhân thật (đối chứng)</span>
+          </div>
+        </div>
+
+        <!-- Cột phải: Kết quả -->
+        <div class="tt1-col">
+          <div class="tt1-card">
+            <h2 class="tt1-card-title">
+              <span class="tt1-title-text">Kết quả tự tính</span>
+              <span>Chỉ đọc</span>
+            </h2>
+            <div id="verifyBanner" class="tt1-verify">Đặt vị trí nạn nhân trên bản đồ, sau đó nhấn “Quét 360° &amp; Vẽ vòng khoanh tròn”.</div>
+            <div class="tt1-stats" id="outGrid">
+              <div class="tt1-stat"><div class="k">RSSI Node 1</div><div class="v">—</div></div>
+              <div class="tt1-stat"><div class="k">Góc ăng-ten (θ)</div><div class="v">—</div></div>
+              <div class="tt1-stat"><div class="k">Khoảng cách d = OB</div><div class="v">—</div></div>
+              <div class="tt1-stat"><div class="k">Cạnh kề OA</div><div class="v">—</div></div>
+              <div class="tt1-stat"><div class="k">Sai số servo r</div><div class="v">—</div></div>
+              <div class="tt1-stat"><div class="k">Bù trễ k (tự nhập)</div><div class="v" id="kPreview">45.0 m</div></div>
+              <div class="tt1-stat highlight"><div class="k">Bán kính R_vùng</div><div class="v">—</div></div>
+              <div class="tt1-stat"><div class="k">Tâm B(x_B, y_B)</div><div class="v">—</div></div>
+            </div>
+          </div>
+
+          <div class="tt1-card">
+            <h2 class="tt1-card-title">
+              <span class="tt1-title-text">Biểu đồ cực RSSI</span>
+              <span>Quét 360°</span>
+            </h2>
+            <canvas id="polarCanvas"></canvas>
+          </div>
+
+          <div class="tt1-card">
+            <h2 class="tt1-card-title">
+              <span class="tt1-title-text">Soi công thức</span>
+              <span>Chỉ đọc</span>
+            </h2>
+            <pre class="tt1-formula" id="formulaBox">Chưa có dữ liệu quét.</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
 </div>
-<button class="chat-launch" id="chatLaunch" aria-label="Trợ lý AI Dự án" aria-expanded="false" aria-controls="chatPanel" title="Trợ lý AI Dự án"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.8 8.8 0 0 1-3.8-.8L4 20l1.2-3.3A7.1 7.1 0 0 1 4 12c0-4.2 3.6-7.5 8-7.5s8 2.8 8 7Z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg></button>
-<section class="chat-panel" id="chatPanel" aria-label="Trợ lý AI RescueMap" aria-hidden="true" inert><header class="chat-head"><div class="chat-head-main"><div class="chat-title">Trợ lý AI RescueMap</div><div class="chat-sub">Local Knowledge Base · <span class="ready-dot"></span> Offline Ready</div></div><button class="button" id="chatMin" aria-label="Thu nhỏ chatbot">−</button><button class="button" id="chatClose" aria-label="Đóng chatbot">×</button></header><div class="chat-body" id="chatBody"><p class="chat-intro">Hỏi về kiến trúc, thuật toán hoặc thiết bị. Widget tra cứu tài liệu nhúng, không gọi Ollama hay dịch vụ mạng.</p><div class="quick-list" id="quickList"></div></div><form class="chat-form" id="chatForm"><input class="chat-input" id="chatInput" placeholder="Nhập câu hỏi…" aria-label="Câu hỏi" maxlength="320"><button class="button chat-send">Gửi</button></form></section>
+
+<button class="chat-launcher" id="chatLauncher" type="button" aria-controls="chatPanel" aria-expanded="false">Phù Đổng AI</button>
+<section class="chat-panel" id="chatPanel" aria-label="Trò chuyện với Phù Đổng AI" hidden>
+  <header class="chat-head">
+    <div>
+      <h2 class="chat-title">Phù Đổng AI</h2>
+      <span class="chat-status" id="chatStatus" aria-live="polite">Đang kết nối</span>
+    </div>
+    <div class="chat-head-actions">
+      <button class="chat-icon-button" id="chatMinimize" type="button" aria-label="Thu gọn khung chat" title="Thu gọn">−</button>
+      <button class="chat-icon-button" id="chatClose" type="button" aria-label="Đóng khung chat" title="Đóng">×</button>
+    </div>
+  </header>
+  <div class="chat-messages" id="chatMessages" role="log" aria-live="polite" aria-relevant="additions"></div>
+  <nav class="chat-chips" aria-label="Câu hỏi gợi ý">
+    <button class="chat-chip" type="button">Bạn là ai?</button>
+    <button class="chat-chip" type="button">4 điểm nghẽn</button>
+    <button class="chat-chip" type="button">TT1, TT2</button>
+    <button class="chat-chip" type="button">Số khẩn cấp</button>
+  </nav>
+  <form class="chat-compose" id="chatForm">
+    <textarea class="chat-input" id="chatInput" rows="1" maxlength="2000" placeholder="Nhập câu hỏi" aria-label="Tin nhắn"></textarea>
+    <button class="chat-send" id="chatSend" type="submit">Gửi</button>
+  </form>
+</section>
+
 <script>
 'use strict';
-// Each record provides both presentation copy and searchable technical notes.
-function item(title, desc, summary, technical, example, children = [], formula = '', color = '') {
-  return {title, desc, summary, technical, example, children, formula, color};
-}
-const architecture = item('RESCUEMAP & SOS BEACON', 'Hệ thống cứu hộ, cứu nạn thiên tai đa tầng',
-  'RescueMap giúp người dân gửi cầu cứu và giúp cán bộ địa phương chuyển tin đến đúng đơn vị, kể cả khi hạ tầng liên lạc bị gián đoạn.',
-  ['Ứng dụng và thiết bị gửi SOS qua HTTP, SMS hoặc LoRa tùy kết nối.', 'TT1 hỗ trợ tìm người mất GPS; TT2 lọc tin trùng và đánh giá rủi ro; TT3 đề xuất vùng nguy cơ sạt lở.', 'Cán bộ duyệt cảnh báo và chuyển ca tới cơ quan có thẩm quyền.'],
-  'Ví dụ minh họa: trong một trận lũ, xã có thể tiếp nhận tín hiệu từ Beacon, chuyển ca cứu hộ và cập nhật tiến độ cho người gửi.', [
-  item('Định vị & phân cấp', 'Cấp 1 – 2 – 3 – 3’',
-    'Hệ thống làm cầu nối giữa người dân và các đầu mối cứu hộ hiện hành, không thay thế tổng đài hay chỉ huy lực lượng.',
-    ['Định tuyến dữ liệu theo địa giới; chuyển tiếp sang Cấp 3’ theo luồng song song.', 'Cán bộ duyệt vùng trước khi ban hành. Hoàn thiện phần mềm V1 trước khi đo kiểm phần cứng V2.'],
-    'Một xã nhận SOS khi mất Internet; khi đường truyền phục hồi, dữ liệu được đồng bộ theo địa bàn.', [
-    item('Hạ tầng số bổ trợ', 'Tiếp nhận và chuyển tiếp',
-      'Đây là lớp nhận, sắp xếp và chuyển tin, không phải một cơ quan ứng cứu mới.',
-      ['Đầu mối hiện hành: 112, 113, 114, 115, Công an, UBND, Y tế và PCCC.', 'Bỏ quản lý quân số nội bộ NS01–NS03, WORKING và cây chỉ huy lực lượng.'],
-      'Một tin cầu cứu được chuẩn hóa trước khi chuyển cho đơn vị phụ trách địa bàn.'),
-    item('Bốn điểm nghẽn thực tế', 'Mất mạng · NO_GPS · tin trùng · thiếu cảnh báo',
-      'Trong thiên tai, người dân có thể không gửi được tin, không biết tọa độ hoặc không biết đường nào cần tránh. Trực ban cũng có thể nhận nhiều tin về cùng một vụ.',
-      ['Sập sóng di động và mất Internet diện rộng.', 'Thiết bị không bắt được GPS (NO_GPS).', 'Tin gửi lặp hoặc nhiều tin trùng hiện trường.', 'Thiếu bản đồ cảnh báo giúp người dân tránh vùng nguy hiểm.'],
-      'Khi một khu dân cư ngập và mất sóng, Beacon là kênh gửi dự phòng; cảnh báo đã lưu trước đó vẫn xem được ngoại tuyến.'),
-    item('Phân cấp dữ liệu', 'Quốc gia → Tỉnh → Xã · Cấp 3’ song song',
-      'Ba cấp quản lý dữ liệu từ toàn quốc tới địa phương. Cơ quan ứng cứu nhận tin song song, không nằm trong cây chỉ huy của hệ thống.',
-      ['Cấp 1 — Quốc gia/Trung ương: tổng hợp toàn quốc, giám sát liên vùng, phát cảnh báo vĩ mô.', 'Cấp 2 — Tỉnh/Thành phố: phân vùng theo province_code, duyệt vùng Xanh–Vàng–Đỏ, quản lý Cấp 3.', 'Cấp 3 — Phường/Xã/Đặc khu: trực ban theo commune_code, Offline-first, đồng bộ lại khi có mạng.', 'Cấp 3’ — 112, 113, 114, 115, Công an, UBND, Y tế, PCCC: nhận qua API/Webhook hoặc phiếu tóm tắt.'],
-      'Xã xử lý tin ban đầu, tỉnh xem vùng rủi ro của địa phương, quốc gia theo dõi diễn biến liên vùng.'),
-    item('Nguyên tắc vận hành', 'Cán bộ duyệt · V1 trước V2',
-      'Thuật toán đề xuất, cán bộ quyết định có ban hành cảnh báo hay không.',
-      ['Human-in-the-loop: cán bộ kiểm tra và duyệt ranh giới trước khi công bố.', 'Ổn định phần mềm V1 trước khi tích hợp và đo kiểm phần cứng V2.'],
-      'Vùng Đỏ do thuật toán đề xuất được so với thông tin hiện trường trước khi gửi cho người dân.')
-  ], '', 'blue'),
-  item('Phân hệ phần mềm', 'Android · Backend · PC',
-    'Điện thoại gửi SOS, máy chủ xử lý tin, còn máy tính giúp cán bộ xem bản đồ và theo dõi ca.',
-    ['Ba phân hệ dùng chung dữ liệu SOS, mã địa bàn và tiến độ.', 'Có trạm cục bộ để hỗ trợ tiếp nhận khi đường truyền diện rộng gián đoạn.'],
-    'Người dân gửi SOS từ Android; máy chủ đưa ca về xã; cán bộ chuyển tóm tắt tới cơ quan ứng cứu.', [
-    item('Ứng dụng dân sự Android', 'Kotlin · Jetpack Compose · Guest SOS',
-      'Người dân không cần đăng nhập mới được cầu cứu. Có thể gửi thông tin tối thiểu trước rồi bổ sung sau.',
-      ['Pha 1 gửi mức khẩn và tọa độ; pha 2 bổ sung 10 tình huống thực tế và ô Khác cùng client_event_id.', 'Chuyển APP_HTTP → APP_SMS nén dưới 160 ký tự → SOS Beacon.', 'UnsentForms lưu nháp/ảnh mã hóa ngoại tuyến và tự đồng bộ; bản đồ offline Canvas/OSM .mbtiles; GeofenceEngine Point-in-Polygon báo còi/rung; danh bạ Cấp 3’ lọc theo GPS và theo dõi 4 mốc.'],
-      'Khi mất Internet nhưng vẫn có sóng di động, ứng dụng dùng SMS và giữ nguyên mã sự kiện để tránh đếm trùng.'),
-    item('Máy chủ trung tâm', 'FastAPI · PostgreSQL · RBAC',
-      'Máy chủ giữ hồ sơ, chạy thuật toán và chuyển tin vào đúng hàng đợi xử lý.',
-      ['Tiếp nhận SOS hai pha, chạy TT1/TT2/TT3 và theo dõi 4 mốc.', 'Tự định tuyến Cấp 1 → Cấp 2 → Cấp 3 theo mã hành chính; phân quyền RBAC, Audit/Outbox.', 'REST API / Webhook JSON kết nối hai chiều với Cấp 3’.'],
-      'Mã commune_code giúp đưa một ca mới vào đúng bàn trực ban phường hoặc xã.'),
-    item('Phần mềm PC điều hành', 'Web React · App PC PySide6',
-      'Có chế độ riêng cho người dân, cán bộ tỉnh/xã và người quản trị cấp quốc gia.',
-      ['App Dân sự PC: Khách vãng lai hoặc đăng nhập, gửi SOS hai pha.', 'App Trực ban Cấp 2/Cấp 3: bản đồ Xanh–Vàng–Đỏ, điểm SOS/vòng NO_GPS, danh sách cập nhật 5 giây, 4 mốc, phiếu chuyển tiếp một chạm, cập nhật ngập/sạt lở và xuất CSV.', 'App Server & Tổng hợp Cấp 1: tài khoản phân cấp, danh bạ địa bàn, giám sát máy chủ/LoRa và bản đồ/tin tức toàn quốc.'],
-      'Cán bộ xã sao chép phiếu chuyển tiếp gửi 114; cấp tỉnh có thể xuất CSV để tổng hợp tình hình.')
-  ], '', 'accent'),
-  item('Phân hệ phần cứng', 'Beacon · mạng LoRa · cứu hộ',
-    'Thiết bị vô tuyến giúp đưa tin từ người gặp nạn đến điểm trực và tới đội cứu hộ khi mạng di động không dùng được.',
-    ['Bốn thiết bị: SOS Beacon, Relay Node, LoRa Gateway và Rescue Field Terminal.', 'LoRa hỗ trợ đường truyền tại hiện trường; Gateway nối về máy chủ khi có đường truyền phù hợp.'],
-    'Beacon phát tin tới Relay dã chiến, Gateway tại xã gom tin để chuyển về máy chủ.', [
-    item('SOS Beacon của nạn nhân', 'STM32 · GPS NEO-M8N · LoRa 433 MHz',
-      'Nút SOS vật lý giúp phát tín hiệu cầu cứu ngay cả khi điện thoại không còn sóng.',
-      ['STM32, GPS NEO-M8N, LoRa SX1278 (433 MHz), pin 18650 qua Buck-Boost 3,3 V; nút SOS, còi, LED và rung.', 'Phát khi bấm; sau đó 5 phút/lần, cửa sổ 10 giây và trễ ngẫu nhiên chống đè sóng.', 'Nhận FIND/PING đúng TARGET_ID.'],
-      'Nếu không bắt được GPS, Beacon vẫn phát tín hiệu NO_GPS để đội cứu hộ bắt đầu khoanh vùng.'),
-    item('Relay Node · Trạm trung chuyển', 'Cố định & dã chiến · RAM + microSD',
-      'Trạm nhận và chuyển tiếp tín hiệu; vẫn lưu vết khi đường lên trung tâm bị gián đoạn.',
-      ['STM32, LoRa SX1278, ăng-ten và nguồn dự phòng pin/mặt trời; bản cơ động có thể tự báo vị trí qua GPS.', 'RAM đệm 15 phút để lọc trùng ba chu kỳ; microSD làm hộp đen lưu lịch sử.'],
-      'Relay dã chiến lưu gói cầu cứu khi chưa chuyển được về Gateway.'),
-    item('LoRa Gateway · Trạm thu tổng hợp', 'Cấp 3 · Multi-hop · SIM 4G/GSM',
-      'Gateway gom các gói vô tuyến tại điểm trực xã và đưa chúng vào hệ thống điều hành.',
-      ['Đặt tại điểm trực Cấp 3; thu LoRa công suất cao hoặc nhận qua Multi-hop.', 'SIM 4G/GSM và nguồn dự phòng hỗ trợ chuyển tin lên Server.'],
-      'Khi đường cáp gián đoạn nhưng 4G còn hoạt động, Gateway vẫn có đường chuyển tiếp.'),
-    item('Rescue Field Terminal', 'Thiết bị cầm tay của đội cứu hộ',
-      'Đội hiện trường nhận ca và vùng tìm kiếm trực tiếp qua LoRa ngay cả khi không có Internet.',
-      ['STM32, LoRa SX1278, GPS NEO-M8N, la bàn số; kết nối nội bộ với điện thoại hoặc máy tính bảng.', 'Nhận ca SOS và vòng NO_GPS; gửi vị trí GPS động để giao miền tìm kiếm và phát FIND/PING.'],
-      'Khi tới vùng giao, đội cứu hộ gửi lệnh để Beacon phản hồi bằng còi, đèn hoặc rung.')
-  ], '', 'amber'),
-  item('Hệ thống thuật toán lõi', 'TT1 · TT2 · TT3',
-    'Ba thuật toán hỗ trợ tìm người mất GPS, lọc tin trùng và dự báo nguy cơ sạt lở.',
-    ['TT1 khoanh vùng tìm kiếm NO_GPS.', 'TT2 phân loại tin và tính điểm nguy hiểm D.', 'TT3 tính hệ số an toàn FS từ địa hình, đất và mưa.'],
-    'Trong mưa lũ, TT2 lọc tin lặp, TT3 đề xuất vùng rủi ro; cán bộ kiểm tra trước khi công bố.', [
-    item('TT1 · Tìm người mất GPS', 'NO_GPS · giao miền · FIND/PING',
-      'TT1 không tạo tọa độ GPS giả. Thuật toán dùng nhiều trạm để thu hẹp khu vực tìm kiếm.',
-      ['Tách luồng theo device_id/TARGET_ID và phát nhịp tiết kiệm pin.', 'Lưu RAM và microSD, dựng vòng tròn R=r+k.', 'Lấy miền giao rồi phát FIND/PING khi đội cứu hộ tới gần.'],
-      'Beacon trong nhà sập không bắt được GPS nhưng hai trạm thu vẫn giúp khoanh vùng tìm kiếm.', [
-      item('Bước 1 · Cô lập luồng & phát nhịp', 'device_id · 5 phút / 10 giây', 'Mỗi Beacon có một luồng tìm kiếm riêng; không điền tọa độ giả.', ['Nhận diện theo device_id/TARGET_ID.', 'Phát khi bấm SOS, sau đó 5 phút/lần, cửa sổ 10 giây và trễ ngẫu nhiên chống va chạm.'], 'Hai Beacon cùng phát không làm hệ thống nhập nhầm hai nạn nhân.'),
-      item('Bước 2 · Bộ nhớ & vòng an toàn', 'RAM 15 phút · microSD · R = r + k', 'Trạm giữ dữ liệu tạm để lọc trùng và lưu lịch sử vào thẻ nhớ để truy vết.', ['RAM 15 phút tương đương ba chu kỳ; microSD làm hộp đen.', 'Dựng vòng tròn tâm trạm thu với khoảng cách ước lượng r và biên bù k.'], 'Khu dân cư nhiều vật cản dùng biên +60 m thay vì coi phép đo vô tuyến là tọa độ chính xác.', [], 'R = r + k\nk = +30 m vùng thoáng · +60 m khu dân cư · +100 m rừng núi'),
-      item('Bước 3 · Giao miền & FIND/PING', 'Đa trạm · dò tầm gần', 'Vùng giao nhỏ hơn từng vòng riêng lẻ; lệnh tầm gần giúp nhận ra đúng Beacon.', ['Node dã chiến và Rescue Field Terminal bổ sung các điểm đo.', 'FIND/PING đúng TARGET_ID kích hoạt còi, đèn LED và rung phản hồi hai chiều.'], 'Đội tìm kiếm tiến vào vùng giao và nghe còi của Beacon.', [], 'C₁ ∩ C₂ ∩ …\nO(1) mỗi thiết bị · O(n) cho n thiết bị')
-    ], 'R = r + k'),
-    item('TT2 · Khử trùng & khoanh vùng', 'Ba loại tin · điểm D · Xanh–Vàng–Đỏ',
-      'TT2 phân biệt gói tin gửi lại, báo cáo bổ sung cùng vụ và ca độc lập. Sau đó hệ thống ước lượng mức rủi ro của khu vực.',
-      ['Phân loại theo client_event_id và device_id.', 'Gom cụm ca đang mở bằng Haversine và tính D.', 'Cán bộ duyệt đa giác trước khi đồng bộ cảnh báo.'],
-      'Hai người báo cùng một vụ ngập có thể bổ sung cho cùng hồ sơ mà không mất thông tin về nạn nhân.', [
-      item('Bước 1 · Phân loại ba dạng tin', 'Tin lặp · cùng hiện trường · ca độc lập', 'TT2 quyết định bỏ gói lặp, bổ sung hồ sơ hay mở ca mới.', ['DUPLICATE_TRANSMISSION: loại gói lặp kỹ thuật ≤120 giây.', 'CORRELATED_REPORT: ≤150 m và ≤30 phút, gộp nhưng bảo toàn tổng nạn nhân và mức khẩn cao nhất.', 'INDEPENDENT_INCIDENT: tạo ca độc lập mới.'], 'HTTP và SMS giữ chung client_event_id để một sự kiện không bị đếm hai lần.'),
-      item('Bước 2 · Gom cụm & tính D', 'Ca đang mở · 300–500 m · Haversine', 'Điểm D kết hợp mức nghiêm trọng, mật độ, tốc độ phát sinh và xác nhận ngoài hiện trường.', ['Gom ca độc lập đang mở trong bán kính 300–500 m.', 'Ca chưa xử lý không tự giảm độ khẩn theo thời gian.'], 'Một cụm có nhiều ca nguy cấp tăng nhanh sẽ được ưu tiên rà soát.', [], 'D = 0,40 Ssev + 0,25 Sden + 0,20 Srate + 0,15 Sext\nD ∈ [0, 100]'),
-      item('Bước 3 · Đa giác & cảnh báo hai chiều', 'Geofence offline · priority_boost', 'Cán bộ kiểm tra vùng đề xuất trước khi công bố cho người dân.', ['Tạo đa giác bao cảnh báo theo điểm D.', 'Đồng bộ vùng đã duyệt xuống GeofenceEngine ngoại tuyến.', 'SOS mới trong Vùng Đỏ nhận priority_boost=true.'], 'Điện thoại vẫn có thể cảnh báo khi mất mạng nếu vùng đã được tải trước.', [], 'Xanh: D < 35\nVàng: 35 ≤ D < 70\nĐỏ: D ≥ 70')
-    ], 'D = 0,40 Ssev + 0,25 Sden + 0,20 Srate + 0,15 Sext'),
-    item('TT3 · Dự báo sạt lở Zero-Sensor', 'DEM · thổ nhưỡng · mưa · FS',
-      'TT3 ước lượng nguy cơ sạt lở từ bản đồ, đất và mưa, không cần cảm biến tại mọi mái dốc.',
-      ['Trích tham số tĩnh từ DEM và thổ nhưỡng.', 'Mô hình nước ngấm, nước trôi và độ bão hòa đất.', 'So lực giữ với lực trượt để đề xuất vùng cảnh báo.'],
-      'Sau nhiều ngày mưa, một sườn dốc bão hòa cao được đưa vào danh sách kiểm tra hiện trường.', [
-      item('Bước 1 · Tham số địa hình & đất', 'DEM · thổ nhưỡng', 'Bản đồ mô tả độ dốc, nơi nước tụ và khả năng thấm của đất.', ['DEM: góc dốc β, chỉ số tụ thủy Wđịa hình, chiều dày tầng đất z.', 'Thổ nhưỡng: dung trọng khô γ, lực dính c′₀, góc ma sát φ′, hệ số thấm Kthấm.'], 'Khe tụ thủy tích nước khác với mặt dốc thoát nước tốt.'),
-      item('Bước 2 · Ngấm/trôi & độ bão hòa', 'Mưa tích lũy · m · γướt', 'Mô hình tính mưa nhiều ngày để ước lượng nước ngấm và độ bão hòa đất.', ['Chia nước ngấm và chảy tràn theo độ dốc, vùng tụ nước.', 'Quy đổi thành m ∈ [0, 1] và dung trọng đất ướt γướt.'], 'Đất vẫn có thể bão hòa dù mưa ngày hiện tại đã giảm.', [], 'Ptl(t) = Pt + 0,85 Pt−1 + 0,85² Pt−2 + 0,85³ Pt−3'),
-      item('Bước 3 · Hệ số an toàn mái dốc', 'Lực giữ / lực trượt · FS', 'FS thấp nghĩa là lực giữ yếu so với lực kéo trượt, nguy cơ cao hơn.', ['Nước làm đất nặng hơn và giảm lực dính/ma sát.', 'Kết quả là đề xuất; cán bộ vẫn cần xác minh hiện trường.'], 'Vùng Đỏ là tín hiệu ưu tiên rà soát, không phải lệnh sơ tán tự động.', [], 'FS = Fgiữ / Ftrượt\nXanh: FS > 1,30\nVàng: 1,00 < FS ≤ 1,30\nĐỏ: FS ≤ 1,00')
-    ], 'FS = Fgiữ / Ftrượt')
-  ], '', 'red'),
-  item('Vòng lặp vận hành 4 tầng', 'Tiếp nhận → phân tích → duyệt → phản hồi',
-    'Bốn tầng nối tín hiệu cầu cứu với phân tích, quyết định của cán bộ và phản hồi tiến độ cho người dân.',
-    ['Tầng 1: nhận tin và định vị NO_GPS bằng TT1.', 'Tầng 2: lọc tin, đánh giá nguy cơ bằng TT2/TT3.', 'Tầng 3: cán bộ duyệt vùng và phát cảnh báo hai chiều.', 'Tầng 4: chuyển tiếp Cấp 3’ và cập nhật 4 mốc.'],
-    'Người gửi SOS theo dõi hành trình từ lúc tiếp nhận đến khi hoàn tất ứng cứu.', [
-    item('Tầng 1 · Tiếp nhận & TT1', 'HTTP → SMS → LoRa · NO_GPS', 'Dùng kênh liên lạc còn hoạt động; khi mất GPS, khoanh vùng bằng tín hiệu vô tuyến.', ['APP_HTTP → APP_SMS → LORA_BEACON.', 'TT1 tính R=r+k, giao vùng đa trạm và dò FIND/PING.'], 'SOS Beacon vẫn gửi tin đến Relay khi điện thoại không có Internet.'),
-    item('Tầng 2 · TT2 & TT3', 'Khử trùng · D · FS', 'Làm sạch tin báo và đánh giá nguy cơ dựa trên SOS, mưa và địa hình.', ['TT2 tính điểm D; TT3 tính FS.', 'Đề xuất vùng Xanh–Vàng–Đỏ.'], 'Trực ban xem bản đồ rủi ro thay vì xử lý từng tin rời.'),
-    item('Tầng 3 · Duyệt & cảnh báo', 'Human-in-the-loop · Geofence offline', 'Cán bộ duyệt ranh giới; vùng đã duyệt được gửi xuống ứng dụng người dân.', ['Đồng bộ GeofenceEngine ngoại tuyến.', 'Nâng ưu tiên ca mới trong Vùng Đỏ.'], 'Điện thoại vẫn cảnh báo khi mất mạng nếu vùng đã tải trước.'),
-    item('Tầng 4 · Chuyển tiếp & 4 mốc', 'Cấp 3’ · API hoặc phiếu tóm tắt', 'Ca được chuyển đúng cơ quan và người gửi biết tiến độ xử lý.', ['Định tuyến Cấp 1 → Cấp 2 → Cấp 3.', 'API/Webhook hoặc Phiếu Tóm tắt chuyển tiếp nhanh.', 'Đã tiếp nhận → Đã chuyển cơ quan chức năng → Đang ứng cứu → Hoàn tất.'], 'Người gửi biết ca đã được chuyển và đội cứu hộ đang ứng cứu.')
-  ], '', 'violet'),
-  item('Local AI & Chatbot hỗ trợ', 'Ollama offline · dân sự · điều phối',
-    'AI giúp giải đáp thông tin và chuẩn hóa tin nhắn, nhưng không được làm chậm SOS hoặc tự quyết định điều phối.',
-    ['Ollama tại 127.0.0.1:11434, Qwen 2.5 3B/7B.', 'Phân biệt dữ kiện đã xác minh với gợi ý AI; cán bộ duyệt.', 'Nếu Ollama lỗi, quay về quy tắc và TT1/TT2/TT3.'],
-    'Khi mô hình dừng, SOS vẫn được lưu và cảnh báo trực ban vẫn phát như bình thường.', [
-    item('6.1 · Local AI offline', 'Ollama · Qwen 2.5 · không API ngoài', 'Mô hình chạy tại máy chủ tại chỗ, không gửi dữ liệu nạn nhân ra dịch vụ bên ngoài.', ['Địa chỉ cục bộ 127.0.0.1:11434.', 'Model tiếng Việt nhẹ Qwen 2.5 3B/7B.'], 'Trạm địa phương vẫn có thể dùng trợ lý khi mất Internet.'),
-    item('6.2 · Chatbot dân sự', 'Hướng dẫn thiên tai · không tư vấn y tế', 'Giải thích cách phòng tránh và sử dụng ứng dụng, không đưa lời khuyên y khoa.', ['POST /api/v1/ai/citizen-chat.', 'Hướng dẫn bão lũ/sạt lở, SOS hai pha, SMS <160 ký tự, bản đồ và danh bạ Cấp 3’.', 'Không chẩn đoán, tư vấn y tế hoặc hướng dẫn sơ cứu.'], 'Chatbot giải thích màu vùng và cách tìm số liên hệ phù hợp.'),
-    item('6.3 · Trợ lý AI điều phối', 'Chuẩn hóa tin thành phiếu JSON', 'Giúp cán bộ đọc nhanh tin viết tắt và chuẩn bị bản tóm tắt để kiểm tra.', ['POST /api/v1/ai/dispatch-assist.', 'Trích số nạn nhân, nhóm yếu thế, tình trạng nguy hiểm và mức khẩn đề xuất.', 'Soạn phiếu Cấp 3’ và hỗ trợ đối chiếu TT2.'], 'SMS không dấu được chuyển thành cấu trúc dễ rà soát.'),
-    item('6.4 · Hàng rào an toàn & fallback', 'Non-blocking · facts / suggestions', 'SOS không chờ AI; mọi gợi ý của AI cần được cán bộ xác nhận.', ['Lưu ca và phát cảnh báo trước tác vụ AI nền.', 'Tách verified_facts khỏi ai_suggestions.', 'Ollama tắt/quá tải thì dùng bộ quy tắc và thuật toán xác định.'], 'AI lỗi không làm treo hoặc mất luồng tiếp nhận cứu nạn.')
-  ], '', 'teal')
-]);
 const $ = id => document.getElementById(id);
-const canvas = $('canvas'), viewport = $('viewport'), stage = $('stage');
-const wires = $('wires'), drawer = $('drawer'), workspace = $('workspace');
-const entries = new Map();
-const vectorNS = 'http://www.w3.org/2000/svg';
-const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-let selected, focusMode = false, autoFit = true, scale = 1, frame = 0;
-const normalize = text => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/g,'d');
+const item = (title, desc, summary, technical, example, children = [], formula = '') => ({
+  title, desc, summary, technical, example, children, formula
+});
 
-function element(tag, className, text) {
-  const el = document.createElement(tag);
-  if (className) el.className = className;
-  if (text) el.textContent = text;
-  return el;
+const architecture = item(
+  'RESCUEMAP & SOS BEACON',
+  'Hệ thống thuật toán cảnh báo vùng nguy hiểm và định vị nạn nhân mất GPS',
+  'Lớp hạ tầng số bổ trợ kết nối người dân với cơ quan chức năng, vận hành qua phần mềm, thiết bị vô tuyến, Local AI và hai thuật toán lõi.',
+  [
+    'Bốn phân hệ chính: AI, Phần mềm, Phần cứng, Thuật toán.',
+    'Định tuyến dữ liệu trung tính Cấp 1 – Cấp 2 – Cấp 3 – Cấp 3’.',
+    'Cơ chế khử trùng client_event_id và gom nhóm cảnh báo Xanh – Vàng – Đỏ thuộc lớp xử lý dữ liệu lõi/backend.'
+  ],
+  'Người dân gửi SOS qua kênh còn hoạt động; cán bộ xem xét và chuyển thông tin đến đầu mối có thẩm quyền.',
+  [
+    item('Định vị & phân cấp','Cấp 1 – Cấp 2 – Cấp 3 – Cấp 3’','Hạ tầng số bổ trợ đứng trước các đầu mối khẩn cấp hiện hành, không thay thế cơ quan hay cây chỉ huy.',[
+      'Cấp 1: Quốc gia/Trung ương.',
+      'Cấp 2: Tỉnh/Thành phố, định danh province_code.',
+      'Cấp 3: Phường/Xã/Đặc khu, commune_code, Offline-first.',
+      'Cấp 3’: cơ quan tương đương nhận chuyển tiếp song song qua API, Webhook hoặc Phiếu tóm tắt.',
+      'Human-in-the-loop; lộ trình V1 phần mềm, V2 phần cứng.'
+    ],'Cấp 3 tiếp nhận và xử lý dữ liệu địa bàn; cơ quan Cấp 3’ nhận thông tin theo kênh phối hợp.',[
+      item('Hạ tầng số bổ trợ','Trước các đầu mối khẩn cấp hiện hành','Tiếp nhận, chuẩn hóa và chuyển thông tin; không quản lý quân số hay thay cây chỉ huy.',['Kết nối 112, 113, 114, 115, Công an, UBND, Y tế và PCCC.'],'Dữ liệu được chuyển tới đầu mối có thẩm quyền theo quy trình phối hợp.'),
+      item('4 điểm nghẽn thực tế','Mất liên lạc · NO_GPS · thiếu cảnh báo','Các trở ngại mà hệ thống hướng tới hỗ trợ trong tình huống khẩn cấp.',['Mất điện/sập sóng và lúng túng liên hệ tại chỗ.','Mất GPS làm kéo dài thời gian tìm kiếm.','Thiếu cảnh báo sạt lở tại chỗ; nguy cơ chồng chéo nếu quản lý quân số nội bộ.'],'Các kênh dự phòng giúp tiếp nhận tin khi Internet không sẵn có.'),
+      item('Phân cấp dữ liệu','Cấp 1 → Cấp 2 → Cấp 3 → Cấp 3’','Phân cấp trung tính theo địa bàn và cơ quan nhận chuyển tiếp.',['Cấp 1 Quốc gia/Trung ương; Cấp 2 Tỉnh/TP dùng province_code.','Cấp 3 Phường/Xã/Đặc khu dùng commune_code và Offline-first.','Cấp 3’ nhận chuyển tiếp song song qua API/Webhook/Phiếu tóm tắt.'],'Cấp 3’ là đầu mối tương đương nhận tin, không nằm trong cây chỉ huy của phần mềm.'),
+      item('Nguyên tắc vận hành','Human-in-the-loop · V1 → V2','Con người chịu trách nhiệm quyết định; triển khai phần mềm trước phần cứng.',['Cán bộ duyệt vùng trước khi ban hành.','Lộ trình V1 phần mềm, V2 phần cứng.'],'Thuật toán đề xuất; cán bộ xác minh dữ liệu hiện trường.')
+    ]),
+    item('Phân hệ Phần mềm','Android · FastAPI · Web/PC','Ứng dụng gửi SOS, backend xử lý dữ liệu và máy tính hỗ trợ trực ban.',[
+      'Android Kotlin + Jetpack Compose: Guest SOS hai pha, không cần đăng nhập; cùng client_event_id; HTTP → SMS nén <160 ký tự → SOS Beacon.',
+      'UnsentForms lưu nháp và ảnh mã hóa AES-GCM; GeofenceEngine ngoại tuyến; danh bạ Cấp 3’; theo dõi 4 mốc.',
+      'FastAPI + PostgreSQL: tiếp nhận SOS, idempotency client_event_id, RBAC, định tuyến Cấp 1 → Cấp 2 → Cấp 3, API/Webhook Cấp 3’.',
+      'Web React admin-web và PC PySide6: bản đồ Xanh–Vàng–Đỏ, vòng NO_GPS, SOS 4 mốc, phiếu chuyển tiếp một chạm, CSV; ứng dụng dân sự PC và Server Cấp 1.'
+    ],'Khi mạng Internet gián đoạn, ứng dụng có thể dùng SMS hoặc Beacon; hồ sơ dùng chung mã sự kiện để backend nhận diện lần gửi lại.',[
+      item('Android App','Kotlin · Jetpack Compose · Guest SOS','Gửi thông tin khẩn cấp theo hai pha, từ bản tin nhanh tới chi tiết bổ sung.',['Pha 1: mức khẩn và tọa độ; Pha 2: 10 tình huống và ô Khác, dùng chung client_event_id.','Chuyển mạch HTTP → SMS nén <160 ký tự → SOS Beacon.','UnsentForms mã hóa ngoại tuyến; GeofenceEngine, danh bạ Cấp 3’ theo GPS và 4 mốc.'],'Pha 1 được gửi trước; người dùng có thể bổ sung tình huống ở Pha 2.'),
+      item('Máy chủ Trung tâm','FastAPI · PostgreSQL · RBAC','Backend tiếp nhận đa kênh, xử lý trùng lặp và đưa dữ liệu đến đúng địa bàn.',['Idempotency theo client_event_id hợp nhất Pha 1/Pha 2 và SMS dự phòng.','Định tuyến province_code, commune_code; máy trạng thái 4 mốc.','API/Webhook mở kết nối Cấp 3’; gom nhóm cảnh báo Xanh – Vàng – Đỏ thuộc xử lý lõi/backend.'],'Bản tin gửi lại qua SMS không tạo thêm một ca SOS.'),
+      item('Phần mềm PC','Web React admin-web · PySide6','Các màn hình phục vụ dân sự, trực ban Cấp 2/Cấp 3 và quản trị Cấp 1.',['Bản đồ Xanh–Vàng–Đỏ, vòng tròn NO_GPS, danh sách SOS theo 4 mốc.','Phiếu tóm tắt chuyển tiếp nhanh, sao chép một chạm và báo cáo CSV.','Tách ứng dụng dân sự PC, trực ban và Server Cấp 1.'],'Trực ban sao chép tóm tắt để chuyển tiếp nhanh đến đầu mối chức năng.')
+    ]),
+    item('Phân hệ Phần cứng','SOS Beacon · Relay · Gateway · Rescue Field Terminal','Bốn thiết bị LoRa nối người gặp nạn, trạm thu và đội cứu hộ khi mạng di động không sẵn có.',[
+      'SOS Beacon: STM32F103C8T6, GPS NEO-M8N, LoRa SX1278 433 MHz, pin 18650 Buck-Boost 3.3V, SOS, buzzer, LED, rung.',
+      'Beacon phát 5 phút/lần trong cửa sổ 10 giây, trễ ngẫu nhiên; nhận FIND/PING.',
+      'Relay: RAM đệm 15 phút lọc trùng 3 chu kỳ và microSD lưu vết.',
+      'Gateway Cấp 3: LoRa/Multi-hop, SIM 4G/GSM. Rescue Field Terminal có GPS, la bàn số, màn hình trạng thái, kết nối điện thoại/tablet.'
+    ],'Thiết bị cầm tay nhận tín hiệu và vòng NO_GPS qua LoRa, đội cứu hộ cập nhật vị trí để thu hẹp vùng rà soát.',[
+      item('SOS Beacon','STM32F103C8T6 · NEO-M8N · SX1278','Thiết bị cầm tay nạn nhân gửi tín hiệu SOS và phản hồi lệnh tìm kiếm.',['LoRa 433 MHz, pin Li-ion 18650 với Buck-Boost 3.3V.','Nút SOS, còi Buzzer, LED và rung.','Nhịp 5 phút/lần (cửa sổ 10 giây), trễ ngẫu nhiên chống đè sóng; FIND/PING.'],'Beacon vẫn phát trạng thái NO_GPS khi không có tọa độ vệ tinh.'),
+      item('Relay Node','Cố định & dã chiến · RAM + microSD','Trạm lưu và chuyển tiếp gói tin, đồng thời giữ lịch sử khi mất đường lên.',['STM32, SX1278, ăng-ten và nguồn pin/năng lượng mặt trời.','RAM đệm 15 phút, lọc trùng ba chu kỳ phát.','microSD làm hộp đen lưu vết hành trình.'],'Relay dã chiến bổ sung điểm thu để tạo giao miền tìm kiếm.'),
+      item('LoRa Gateway','Trạm thu Cấp 3 · Multi-hop · 4G/GSM','Gateway gom gói vô tuyến và chuyển về Server.',['Thu LoRa công suất cao hoặc Multi-hop.','SIM 4G/GSM làm đường truyền về trung tâm.'],'Gateway đặt tại điểm trực Cấp 3.'),
+      item('Rescue Field Terminal','Thiết bị cầm tay đội cứu hộ','Nhận SOS và vùng tìm kiếm qua LoRa tại hiện trường.',['STM32, LoRa SX1278, GPS NEO-M8N, la bàn số, màn hình trạng thái.','Kết nối điện thoại/tablet; nhận SOS/NO_GPS khi mất mạng.','Phát tọa độ động để cắt giao miền và gửi FIND/PING tầm gần.'],'Đội cứu hộ thu hẹp khu vực theo vị trí trạm và dò tín hiệu Beacon.')
+    ]),
+    item('Phân hệ Thuật toán','TT1 · TT2','Hai thuật toán lõi giải quyết hai bài toán riêng: định vị NO_GPS và đánh giá nguy cơ sạt lở Zero-Sensor.',[
+      'TT1: Tìm kiếm & định vị nạn nhân mất GPS (NO_GPS).',
+      'TT2: Đánh giá sớm nguy cơ sạt lở đất thuần tính toán (Zero-Sensor).',
+      'Khử trùng client_event_id và gom nhóm vùng cảnh báo là cơ chế xử lý dữ liệu lõi/backend, không phải TT1 hay TT2.'
+    ],'Backend hợp nhất các kênh nhận tin; TT1 hỗ trợ tìm kiếm, TT2 tính hệ số an toàn mái dốc.',[
+      item('TT1 · Tìm kiếm & định vị NO_GPS','Vòng an toàn · giao miền · FIND/PING','Không tạo tọa độ giả; dùng đo đạc từ nhiều trạm để thu hẹp khu vực tìm kiếm.',[
+        'Tách luồng device_id/TARGET_ID; nhịp phát 5 phút/lần, cửa sổ 10 giây.',
+        'RAM 15 phút và microSD lưu vết.',
+        'R_vùng = r + k; r = d·sin(α), phương trình (x − xB)² + (y − yB)² ≤ R_vùng².',
+        'Cắt giao đa trạm hoặc Node dã chiến cơ động; FIND/PING chốt tầm gần.'
+      ],'Vòng an toàn biểu thị vùng có thể có Beacon, không phải tọa độ chính xác.',[],'R_vùng = r + k\nr = d · sin(α)\n(x − xB)² + (y − yB)² ≤ R_vùng²'),
+      item('TT2 · Đánh giá sạt lở Zero-Sensor','DEM · đất · thảm phủ · mưa theo giờ','Ước lượng hệ số an toàn FS từ dữ liệu địa hình và thủy văn tính toán, không cần cảm biến chôn đất.',[
+        'Bốn đầu vào: góc dốc α từ DEM, loại đất, thảm phủ, lượng mưa theo giờ. Lưới 30 m × 30 m; S=900 m²; St=S/cos α; quét Hk đến Hmax.',
+        'Lực kéo: P=Pd+Pn+Ptải; Pd=ρk·g·S·Hk; Pn=θtb·ρn·g·S·Hk; Ptải=ptải·S; Fkéo=P·sin α; N=P·cos α.',
+        'Lực giữ: Fgiữ=Fms+Fd+Fr+Fhút+Fkè; Fms=μ(N−Fđẩy), μ=tan φ; Fd=c·St; Fr=cr·St khi Hk≤Hr; Fhút=μ·phút·St và bằng 0 khi đáy khối đã ướt hoặc dưới mực nước ngầm.',
+        'Green–Ampt đơn giản hóa tính Id → Wmới → z → θtb theo giờ; van Genuchten mô phỏng lực hút chưa bão hòa với β, pmao và phút=min(β·pmao;50 kPa).',
+        'Feralit: α=35°, Hk=2 m, θ0=0,25; FS≈1,24 → 1,96 an toàn trước mưa; khi ướt hết 2 m, FS≈0,88.',
+        'Tám kịch bản mở rộng ngoài tự nhiên, tổng 9: cây cối (6 mức thảm phủ), bạt taluy, lớp sét yếu, nước ngầm dâng zw, suối xói chân dốc, đất mỏng/khe nứt trên đá, tải nhà/xe 10–25 kPa và tường kè Rankine.',
+        'Ngưỡng Xanh FS>1,3, Vàng 1,0<FS≤1,3, Đỏ FS≤1,0; BFS gộp ô Đỏ, V=∑S·Ht.'
+      ],'Màu cảnh báo là đầu ra đánh giá; con người xem xét trước khi ban hành.',[],'FS = Fgiữ / Fkéo\nId = I·(1 − 0,2·Cv)/(1000·cos α)\nWmới = max(0; Wcũ + min(Id; K) − d)\nz = min(Hmax; W/(θs − θ0))\nθtb = θ0 + (θs − θ0)·min(z; Hk)/Hk\nβ = (θ0 − θr)/(θs − θr)\np_hút = min(β·p_mao; 50 kPa)'),
+      item('Xử lý dữ liệu lõi','client_event_id · gom nhóm cảnh báo','Backend xử lý bản tin lặp và đồng bộ vùng cảnh báo; đây không phải tên thuật toán TT1/TT2.',[
+        'client_event_id hợp nhất Pha 1/Pha 2 và SMS dự phòng, tránh tạo ca trùng.',
+        'Gom cụm và lưu vùng Xanh – Vàng – Đỏ trong xử lý dữ liệu lõi/backend.',
+        'Đồng bộ đa giác đã duyệt tới GeofenceEngine ngoại tuyến.'
+      ],'Điện thoại có thể xem vùng đã đồng bộ khi không có mạng.')
+    ]),
+    item('Phân hệ AI & Chatbot','Local AI · Ollama · Qwen 2.5 Instruct','AI cục bộ hỗ trợ người dân và trực ban, không chặn SOS và không tự ra quyết định.',[
+      'Ollama tại http://127.0.0.1:11434/api/chat; Qwen 2.5 Instruct 1.5B/3B/7B, Q4_K_M.',
+      'Citizen chat và dispatch assist; kho tri thức civil_safety_guides.json.',
+      'Không tư vấn y tế, chẩn đoán hoặc hướng dẫn sơ cứu; chuyển hướng 115/112.',
+      'Human-in-the-loop; tách verified_facts và ai_suggestions; Keyword Fallback <0,05 giây.'
+    ],'Khi Ollama tắt, fallback từ khóa phản hồi mà không làm gián đoạn tiếp nhận SOS.',[
+      item('Chatbot dân sự','POST /api/v1/ai/citizen-chat','Hỏi đáp phòng tránh thiên tai, hướng dẫn SOS và tra cứu thông tin địa bàn.',['Hướng dẫn di tản, an toàn điện/nước, SOS hai pha, SMS <160 ký tự và bản đồ Xanh–Vàng–Đỏ.','Tra cứu số liên hệ Cấp 3’ từ knowledge_base/civil_safety_guides.json.','Không tư vấn y tế, chẩn đoán bệnh hay hướng dẫn sơ cứu; chuyển hướng 115/112.'],'Chatbot cung cấp hướng dẫn an toàn phổ thông từ kho tri thức tĩnh.'),
+      item('Trợ lý AI điều phối','POST /api/v1/ai/dispatch-assist','Chuẩn hóa nội dung tự do để cán bộ đọc và kiểm tra nhanh hơn.',['Bóc tách số nạn nhân ước tính, nhóm yếu thế, tình trạng nguy hiểm, mức khẩn đề xuất.','Phát hiện mâu thuẫn và gắn anomaly_flags.','Gợi ý không thay thế quyết định của cán bộ.'],'Tin nhắn SMS viết tắt có thể được trình bày thành dữ liệu có cấu trúc.'),
+      item('An toàn & dự phòng','Non-blocking · Human-in-the-loop','AI chỉ hỗ trợ, không có quyền tự điều động hoặc tự ban hành cảnh báo.',['Luồng SOS không chờ tác vụ AI.','Phân biệt verified_facts và ai_suggestions.','Keyword Fallback <0,05 giây khi Ollama tắt, mất điện hoặc quá tải.'],'Lõi tiếp nhận vẫn hoạt động khi mô hình ngôn ngữ không sẵn sàng.')
+    ]),
+    item('Vòng lặp vận hành 4 tầng','Tiếp nhận → phân tích → duyệt → phản hồi','Bốn tầng nối tin SOS đến quyết định của con người và cập nhật kết quả cho người gửi.',[
+      'Tầng 1: HTTP → SMS → LoRa; TT1 định vị NO_GPS.',
+      'Tầng 2: backend khử trùng client_event_id; TT2 đánh giá sạt lở.',
+      'Tầng 3: Human-in-the-loop duyệt và phát cảnh báo ngoại tuyến.',
+      'Tầng 4: chuyển tiếp Cấp 3’ và cập nhật 4 mốc.'
+    ],'Người gửi theo dõi từ Đã tiếp nhận đến Hoàn tất.',[
+      item('Tầng 1 · Tiếp nhận','HTTP → SMS → LoRa · TT1','Chọn kênh liên lạc còn hoạt động và bắt đầu tìm kiếm khi NO_GPS.',['Guest SOS hai pha; Beacon và Relay hỗ trợ đường vô tuyến.','TT1 tạo vòng an toàn, giao miền và dò FIND/PING.'],'Tin được tiếp nhận dù Internet không khả dụng.'),
+      item('Tầng 2 · Xử lý','client_event_id · TT2','Lọc sự kiện gửi lặp và tính nguy cơ sạt lở theo dữ liệu đầu vào.',['Khử trùng SOS Pha 1/Pha 2/SMS ở backend.','TT2 tính FS trên lưới DEM, phân vùng Xanh – Vàng – Đỏ.'],'Ca lặp được hợp nhất trước khi cán bộ xem xét.'),
+      item('Tầng 3 · Duyệt & cảnh báo','Human-in-the-loop · Geofence','Cán bộ xác minh đề xuất trước khi phát cảnh báo.',['Đồng bộ vùng đã duyệt xuống GeofenceEngine ngoại tuyến.','AI chỉ đưa gợi ý, không tự ban hành vùng nguy hiểm.'],'Thiết bị có thể cảnh báo theo dữ liệu vùng đã tải trước.'),
+      item('Tầng 4 · Chuyển tiếp','Cấp 3’ · 4 mốc','Thông tin được chuyển đến cơ quan chức năng tương đương và phản hồi tiến độ.',['API/Webhook hoặc Phiếu tóm tắt.','Đã tiếp nhận → Đã chuyển cơ quan chức năng → Đang ứng cứu → Hoàn tất.'],'Người gửi theo dõi trạng thái xử lý.')
+    ])
+  ]
+);
+
+const normalize = text => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/g,'d');
+const entries = new Map();
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const ns = 'http://www.w3.org/2000/svg';
+let selected = null, focusMode = false, scale = 1, raf = 0;
+
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined) node.textContent = text;
+  return node;
 }
-function renderNode(data, path, parent, target) {
-  const wrap = element('div', 'branch-wrap');
-  const card = element('button', 'node');
+
+function renderNode(data, path, parent, target, color) {
+  const wrap = el('div','branch-wrap');
+  const card = el('button','node');
+  const entry = { data, path, parent, wrap, card, color };
   card.type = 'button';
   card.dataset.path = path;
-  card.setAttribute('aria-controls', 'drawer');
-  const color = data.color || parent.color;
   wrap.style.setProperty('--branch', `var(--${color})`);
-  const head = element('span', 'node-head');
-  head.append(element('span', 'node-id', path.includes('.') ? path : `0${path}`));
-  const entry = {data, path, parent, wrap, card, color};
+  const head = el('span','node-head');
+  head.append(el('span','node-id',path));
   entries.set(path, entry);
   if (data.children.length) {
-    const arrow = element('span', 'arrow');
-    arrow.setAttribute('aria-hidden', 'true');
+    const arrow = el('span','arrow');
+    arrow.setAttribute('aria-hidden','true');
     head.append(arrow);
-    entry.list = element('div', path === '4' ? 'children algorithm-list' : 'children');
-    entry.list.id = `children-${path.replaceAll('.', '-')}`;
+    entry.list = el('div', path === '4' ? 'children algorithm-list' : 'children');
+    entry.list.id = `children-${path.replaceAll('.','-')}`;
     entry.list.hidden = true;
-    if (path === '4') {
-      entry.list.tabIndex = 0;
-      entry.list.setAttribute('role', 'region');
-      entry.list.setAttribute('aria-label', 'Danh sách thuật toán TT1, TT2 và TT3');
-    }
-    card.setAttribute('aria-expanded', 'false');
-    card.setAttribute('aria-controls', `${entry.list.id} drawer`);
-    data.children.forEach((child, i) => renderNode(child, `${path}.${i + 1}`, entry, entry.list));
+    card.setAttribute('aria-expanded','false');
+    card.setAttribute('aria-controls', entry.list.id);
+    data.children.forEach((child, i) => renderNode(child, `${path}.${i+1}`, entry, entry.list, color));
   }
-  card.append(head, element('span', 'node-title', data.title), element('span', 'node-desc', data.desc));
+  card.append(head, el('span','node-title',data.title), el('span','node-desc',data.desc));
   wrap.append(card);
   if (entry.list) wrap.append(entry.list);
   target.append(wrap);
   card.addEventListener('click', () => {
     if (entry.list) setOpen(entry, entry.list.hidden);
     inspect(entry);
-    refresh();
   });
 }
-const root = {data: architecture, path:'', card: $('root'), color:'accent'};
-architecture.children.forEach((data, i) => renderNode(data, String(i + 1), root, $('branches')));
-root.card.onclick = () => inspect(root);
+
+const branchColors = ['blue','accent','amber','red','teal','violet'];
+architecture.children.forEach((data, i) => renderNode(data, String(i+1), null, $('branches'), branchColors[i]));
+const rootEntry = { data: architecture, path: '', card: $('root'), color: 'accent', parent: null };
+$('root').addEventListener('click', () => inspect(rootEntry));
 
 function setOpen(entry, open) {
-  if (!entry.list) return;
+  if (!entry?.list) return;
   entry.list.hidden = !open;
   entry.card.setAttribute('aria-expanded', String(open));
-  if (!open) for (const child of entries.values()) {
-    if (child.parent === entry) setOpen(child, false);
-  }
-}
-function reveal(entry) {
-  for (let ancestor = entry.parent; ancestor && ancestor !== root; ancestor = ancestor.parent) setOpen(ancestor, true);
-}
-function refresh() {
-  const openCount = [...entries.values()].filter(e => e.list && !e.list.hidden).length;
-  stage.classList.toggle('overview', !openCount);
-  $('summary').textContent = `6 nhánh · ${openCount} đang mở`;
-  const branch = selected?.path.split('.')[0];
-  for (const entry of entries.values()) if (entry.parent === root) {
-    entry.wrap.classList.toggle('focus-dim', !!(focusMode && branch && branch !== entry.path));
+  if (!open) {
+    for (const child of entries.values()) {
+      if (child.parent === entry) setOpen(child, false);
+    }
   }
   schedule();
 }
-function section(title, content) {
-  const el = element('section', 'inspector-section');
-  el.append(element('h3', '', title), content);
-  return el;
+
+function reveal(entry) {
+  for (let parent = entry.parent; parent; parent = parent.parent) setOpen(parent, true);
 }
+
+function section(title, content) {
+  const block = el('section','inspector-section');
+  block.append(el('h3','',title), content);
+  return block;
+}
+
 function inspect(entry) {
   selected?.card.classList.remove('selected');
-  selected?.card.removeAttribute('aria-current');
   selected = entry;
   entry.card.classList.add('selected');
-  entry.card.setAttribute('aria-current', 'true');
-  const {data, path} = entry;
-  $('drawerKicker').textContent = path ? `Giải thích · ${path}` : 'Giải thích · Tổng quan';
-  $('drawerTitle').textContent = data.title;
-  $('drawerDesc').textContent = data.desc;
-  const list = element('ul');
-  for (const note of data.technical) list.append(element('li', '', note));
-  const technical = element('div');
-  technical.append(list);
-  if (data.formula) technical.append(element('pre', 'formula', data.formula));
-  const example = element('p', '', data.example);
-  const body = $('drawerBody');
-  body.replaceChildren(
-    section('Tóm tắt dễ hiểu · Bản chất và vai trò', element('p', '', data.summary)),
-    section('Chi tiết kỹ thuật · Cơ chế và công thức', technical),
-    section('Ví dụ thực tế · Tác dụng trong cứu hộ', example)
-  );
-  if (data.children.length) {
-    const related = element('div', 'related');
-    data.children.forEach((child, index) => {
-      const link = element('button', 'button', child.title);
-      link.addEventListener('click', () => jump(entries.get(path ? `${path}.${index + 1}` : String(index + 1))));
-      related.append(link);
-    });
-    technical.append(related);
+  $('drawerKicker').textContent = entry.path ? `Sơ đồ · ${entry.path}` : 'Sơ đồ · Tổng quan';
+  $('drawerTitle').textContent = entry.data.title;
+  $('drawerDesc').textContent = entry.data.desc;
+  const list = el('ul');
+  entry.data.technical.forEach(note => list.append(el('li','',note)));
+  const tech = el('div');
+  tech.append(list);
+  if (entry.data.formula) tech.append(el('pre','formula',entry.data.formula));
+  if (entry.path === '4.1' || entry.path === '4') {
+    const simRow = el('div','related');
+    const simBtn = el('button','button accent','Mở mô phỏng TT1 →');
+    simBtn.type = 'button';
+    simBtn.onclick = () => switchSystem('tt1');
+    simRow.append(simBtn);
+    tech.append(simRow);
   }
-  body.scrollTop = 0;
-  workspace.classList.add('inspecting');
-  drawer.inert = false;
-  drawer.setAttribute('aria-hidden', 'false');
-  if (matchMedia('(max-width:850px)').matches) $('drawerClose').focus({preventScroll:true});
-  refresh();
-}
-function closeInspector(restore = true) {
-  if (!workspace.classList.contains('inspecting')) return;
-  if (restore && drawer.contains(document.activeElement)) selected?.card.focus({preventScroll:true});
-  workspace.classList.remove('inspecting');
-  drawer.inert = true;
-  drawer.setAttribute('aria-hidden', 'true');
+  if (entry.data.children.length) {
+    const links = el('div','related');
+    entry.data.children.forEach((child, i) => {
+      const button = el('button','button',child.title);
+      button.type = 'button';
+      button.onclick = () => jump(entries.get(entry.path ? `${entry.path}.${i+1}` : String(i+1)));
+      links.append(button);
+    });
+    tech.append(links);
+  }
+  $('drawerBody').replaceChildren(
+    section('1 · Tóm tắt dễ hiểu', el('p','',entry.data.summary)),
+    section('2 · Chi tiết kỹ thuật / Công thức', tech),
+    section('3 · Tác dụng thực tế ngoài hiện trường', el('p','',entry.data.example))
+  );
+  $('drawer').hidden = false;
+  $('workspace').classList.add('inspecting');
   schedule();
 }
-$('drawerClose').onclick = () => closeInspector();
+
+function closeDrawer() {
+  $('drawer').hidden = true;
+  $('workspace').classList.remove('inspecting');
+  selected?.card.classList.remove('selected');
+  selected = null;
+  schedule();
+}
+$('drawerClose').onclick = closeDrawer;
+
+function drawWires() {
+  if ($('mapView').hidden) return;
+  const canvas = $('canvas'), svg = $('wires'), box = canvas.getBoundingClientRect(), sc = scale;
+  if (!box.width || !box.height) return;
+  svg.setAttribute('viewBox', `0 0 ${box.width/sc} ${box.height/sc}`);
+  const rel = node => {
+    const r = node.getBoundingClientRect();
+    return { x: (r.left - box.left) / sc, y: (r.top - box.top) / sc, w: r.width / sc, h: r.height / sc };
+  };
+  const root = rel($('root')), paths = [];
+  for (const entry of entries.values()) {
+    if (!entry.card.getClientRects().length) continue;
+    const to = rel(entry.card), x = to.x + to.w / 2;
+    let d;
+    if (!entry.parent) {
+      const sy = root.y + root.h, ty = to.y;
+      d = `M${root.x + root.w/2} ${sy} C${root.x + root.w/2} ${(sy+ty)/2} ${x} ${(sy+ty)/2} ${x} ${ty}`;
+    } else {
+      const from = rel(entry.parent.card), sx = from.x + Math.min(14, from.w/2), sy = from.y + from.h, ty = to.y + Math.min(18, to.h/2);
+      d = `M${sx} ${sy} C${sx} ${sy+8} ${to.x-7} ${sy+3} ${to.x-7} ${sy+12} L${to.x-7} ${ty-5} Q${to.x-7} ${ty} ${to.x} ${ty}`;
+    }
+    const path = document.createElementNS(ns,'path');
+    path.setAttribute('d', d);
+    path.style.setProperty('--wire', `var(--${entry.color})`);
+    paths.push(path);
+  }
+  svg.replaceChildren(...paths);
+}
+
+function schedule() {
+  if (!raf) raf = requestAnimationFrame(() => { raf = 0; drawWires(); });
+}
+
+const observer = new ResizeObserver(schedule);
+[$('canvas'), $('branches'), $('viewport')].forEach(node => observer.observe(node));
+window.addEventListener('resize', schedule);
 
 function applyZoom(value) {
   scale = value;
-  canvas.style.zoom = String(scale);
-  $('zoomValue').value = `${Math.round(scale * 100)}%`;
-}
-function fitOverview() {
-  if (!autoFit) return;
-  const available = Math.max(1, viewport.clientHeight - (stage.classList.contains('overview') ? 96 : 0));
-  const height = canvas.getBoundingClientRect().height / scale;
-  const width = canvas.getBoundingClientRect().width / scale;
-  const goal = Math.max(.25, Math.min(1, (viewport.clientWidth - 32) / width,
-    stage.classList.contains('overview') ? available / height : 1));
-  if (Math.abs(goal - scale) > .001) applyZoom(goal);
+  $('canvas').style.zoom = String(value);
+  $('zoomValue').value = `${Math.round(value * 100)}%`;
+  schedule();
 }
 function fit() {
-  autoFit = true;
-  fitOverview();
-  viewport.scrollTo({top:0,left:0,behavior:reduce.matches ? 'instant' : 'smooth'});
-  schedule();
-}
-function changeZoom(delta) {
-  autoFit = false;
-  applyZoom(Math.max(.25, Math.min(1.6, scale + delta)));
-  schedule();
+  applyZoom(1);
+  $('viewport').scrollTo({ top: 0, left: 0, behavior: reduce.matches ? 'instant' : 'smooth' });
 }
 $('fit').onclick = $('zoomReset').onclick = fit;
-$('zoomIn').onclick = () => changeZoom(.1);
-$('zoomOut').onclick = () => changeZoom(-.1);
-viewport.addEventListener('wheel', event => {
-  if (event.ctrlKey || event.metaKey) {
-    event.preventDefault();
-    changeZoom(event.deltaY < 0 ? .05 : -.05);
-  }
-}, {passive:false});
+$('zoomIn').onclick = () => applyZoom(Math.min(1.5, +(scale + 0.1).toFixed(2)));
+$('zoomOut').onclick = () => applyZoom(Math.max(0.4, +(scale - 0.1).toFixed(2)));
+$('collapse').onclick = () => { entries.forEach(entry => setOpen(entry, false)); closeDrawer(); };
+$('expand').onclick = () => entries.forEach(entry => setOpen(entry, true));
 
-function schedule() {
-  if (!frame) frame = requestAnimationFrame(() => {
-    frame = 0;
-    fitOverview();
-    drawWires();
-  });
-}
-function drawWires() {
-  const bounds = canvas.getBoundingClientRect();
-  const relative = el => {
-    const r = el.getBoundingClientRect();
-    return {x:(r.left-bounds.left)/scale, y:(r.top-bounds.top)/scale, w:r.width/scale, h:r.height/scale};
+document.querySelectorAll('[data-mode]').forEach(button => {
+  button.onclick = () => {
+    document.querySelectorAll('[data-mode]').forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+    $('stage').classList.remove('mode-vertical', 'mode-grid');
+    if (button.dataset.mode !== 'horizontal') $('stage').classList.add(`mode-${button.dataset.mode}`);
+    schedule();
   };
-  const width = bounds.width/scale, height = bounds.height/scale;
-  wires.setAttribute('viewBox', `0 0 ${width} ${height}`);
-  const paths = document.createDocumentFragment();
-  const core = entries.get('4').list;
-  if (!core.hidden) {
-    const r = relative(core);
-    const clip = document.createElementNS(vectorNS,'clipPath');
-    const rect = document.createElementNS(vectorNS,'rect');
-    clip.id = 'algorithm-wire-area';
-    rect.setAttribute('x', r.x);
-    rect.setAttribute('y', r.y);
-    rect.setAttribute('width', r.w);
-    rect.setAttribute('height', r.h);
-    clip.append(rect);
-    paths.append(clip);
-  }
-  const from = relative(root.card);
-  const firstRow = relative(entries.get('1').card).y;
-  for (const entry of entries.values()) {
-    if (!entry.card.getClientRects().length) continue;
-    const to = relative(entry.card);
-    const path = document.createElementNS(vectorNS,'path');
-    const x = to.x + to.w/2;
-    let d;
-    if (entry.parent === root) {
-      const sx = from.x+from.w/2, sy = from.y+from.h, mid = (sy+firstRow)/2;
-      // Route lower rows via the left gutter, not across another card.
-      d = Math.abs(to.y-firstRow) < 2
-        ? `M${sx} ${sy} C${sx} ${mid} ${x} ${mid} ${x} ${to.y}`
-        : `M${sx} ${sy} C${sx} ${mid} 3 ${sy} 3 ${mid+6} L3 ${to.y-12} Q3 ${to.y-6} 9 ${to.y-6} H${x-6} Q${x} ${to.y-6} ${x} ${to.y}`;
-    } else {
-      const a = relative(entry.parent.card), gutter = to.x-5;
-      const sy = a.y+a.h, ty = to.y + Math.min(to.h/2,20);
-      d = `M${a.x+7} ${sy} C${a.x+7} ${sy+7} ${gutter} ${sy+3} ${gutter} ${sy+10} L${gutter} ${ty-5} Q${gutter} ${ty} ${to.x} ${ty}`;
-      if (entry.path.startsWith('4.')) path.setAttribute('clip-path','url(#algorithm-wire-area)');
-    }
-    path.setAttribute('d', d);
-    path.style.setProperty('--wire',`var(--${entry.color})`);
-    if (/^4\.1(?:\.|$)/.test(entry.path)) path.classList.add('signal');
-    paths.append(path);
-  }
-  wires.replaceChildren(paths);
-}
-const observer = new ResizeObserver(schedule);
-[viewport, canvas, $('branches'), entries.get('4').list].forEach(el => observer.observe(el));
-entries.get('4').list.addEventListener('scroll', schedule, {passive:true});
-function descendants(node, prefix = '', branchIndex = 0, out = []) {
-  node.children.forEach((child, i) => {
-    const path = prefix ? `${prefix}.${i+1}` : String(i+1);
-    out.push({data:child,path,branchIndex});
-    descendants(child,path,branchIndex,out);
-  });
-  return out;
-}
-const knowledge = architecture.children.flatMap((branch,i) => [
-  {data:branch,path:String(i+1),branchIndex:i},
-  ...descendants(branch,String(i+1),i)
-]);
-const questions = [
-  'Dự án giải quyết 4 điểm nghẽn nào?',
-  'Phân cấp Cấp 1 – 2 – 3 – 3’ hoạt động ra sao?',
-  'Thuật toán TT1, TT2, TT3 khác nhau thế nào?',
-  'Phần cứng gồm những thiết bị gì?',
-  'Vai trò của Local AI & Chatbot trong hệ thống?'
-];
-const quickList = $('quickList');
-questions.forEach(question => {
-  const chip = element('button','button',question);
-  chip.type = 'button';
-  chip.addEventListener('click',() => ask(question));
-  quickList.append(chip);
 });
-const stopWords = new Set('la va cua nhung nao gi the nao du an he thong cho ve voi trong gom cac mot'.split(' '));
-function answer(query) {
-  const q = normalize(query);
-  const words = [...new Set(q.split(/[^a-z0-9_]+/).filter(w => w.length>1 && !stopWords.has(w)))];
-  const ranked = knowledge.map(entry => {
-    const d = entry.data;
-    const text = normalize([d.title,d.desc,d.summary,d.technical.join(' '),d.example,d.formula].join(' '));
-    let score = words.reduce((sum,w) => sum + (text.includes(w) ? (w.length > 5 ? 3 : 1) : 0), 0);
-    if (q.includes('4 diem nghen') && entry.path === '1.2') score += 30;
-    if (q.includes('phan cap') && entry.path === '1.3') score += 30;
-    if (q.includes('phan cung') && entry.path === '3') score += 30;
-    if (q.includes('local ai') && entry.path === '6') score += 30;
-    if (q.includes('tt1') && q.includes('tt2') && q.includes('tt3') && entry.path === '4') score += 30;
-    return {...entry,score};
-  }).sort((a,b) => b.score-a.score);
-  return ranked[0]?.score ? ranked.slice(0,3).filter(x => x.score > 0) : [];
-}
-function addMessage(text, role) {
-  const msg = element('div',`message ${role}`,text);
-  $('chatBody').append(msg);
-  msg.scrollIntoView({block:'nearest',behavior:reduce.matches?'instant':'smooth'});
-}
-function showChat(open = true) {
-  const panel = $('chatPanel'), launch = $('chatLaunch');
-  panel.classList.toggle('open',open);
-  panel.inert = !open;
-  panel.setAttribute('aria-hidden',String(!open));
-  launch.setAttribute('aria-expanded',String(open));
-  if (open) $('chatInput').focus({preventScroll:true});
-  else launch.focus({preventScroll:true});
-}
-function jump(entry) {
-  if (!entry) return;
-  if ($('chatPanel').classList.contains('open')) showChat(false);
-  reveal(entry);
-  setOpen(entry, true);
-  inspect(entry);
-  requestAnimationFrame(() => {
-    entry.card.scrollIntoView({block:'center',inline:'nearest',behavior:reduce.matches?'instant':'smooth'});
-    if (!matchMedia('(max-width:850px)').matches) entry.card.focus({preventScroll:true});
-  });
-}
-function ask(query) {
-  const value = query.trim();
-  if (!value) return;
-  quickList.hidden = true;
-  addMessage(value,'user');
-  const matches = answer(value);
-  if (!matches.length) {
-    addMessage('Mình chưa tìm thấy mục phù hợp. Hãy thử hỏi về phân cấp, Android, LoRa, TT1/TT2/TT3, 4 tầng hoặc Local AI.','assistant');
-    return;
-  }
-  const best = matches[0];
-  const text = matches.slice(0,2).map(({data}) => `${data.title} — ${data.desc}\n${data.summary}\n${data.technical.slice(0,2).join(' ')}`).join('\n\n');
-  addMessage(text,'assistant');
-  const link = element('button','message-actions','Mở nhánh liên quan trên sơ đồ · '+best.path);
-  link.type = 'button';
-  link.addEventListener('click',() => jump(entries.get(best.path)));
-  $('chatBody').append(link);
-}
-$('chatForm').addEventListener('submit',event => {
-  event.preventDefault();
-  const input = $('chatInput');
-  ask(input.value);
-  input.value = '';
-});
-$('chatLaunch').onclick = () => showChat(!$('chatPanel').classList.contains('open'));
-$('chatClose').onclick = $('chatMin').onclick = () => showChat(false);
 
-$('collapse').onclick = () => {
-  for (const entry of entries.values()) if (entry.list) setOpen(entry,false);
-  if (selected?.card.closest('[hidden]')) closeInspector(false);
-  refresh();
-  fit();
-};
-$('expand').onclick = () => {
-  for (const entry of entries.values()) if (entry.list) setOpen(entry,true);
-  autoFit = false;
-  refresh();
-};
-document.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click',() => {
-  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed',String(b===button)));
-  stage.classList.remove('mode-vertical','mode-grid');
-  if (button.dataset.mode !== 'horizontal') stage.classList.add(`mode-${button.dataset.mode}`);
-  autoFit = ![...entries.values()].some(e => e.list && !e.list.hidden);
-  schedule();
-}));
 $('focus').onclick = event => {
   focusMode = !focusMode;
-  event.currentTarget.setAttribute('aria-pressed',String(focusMode));
-  refresh();
+  event.currentTarget.setAttribute('aria-pressed', String(focusMode));
+  const rootBranch = selected?.path.split('.')[0];
+  entries.forEach(entry => {
+    if (entry.parent === null) entry.wrap.classList.toggle('focus-dim', focusMode && Boolean(rootBranch) && entry.path !== rootBranch);
+  });
 };
-const search = $('search');
-search.addEventListener('input',() => {
-  const query = normalize(search.value.trim());
-  document.querySelectorAll('.match').forEach(el => el.classList.remove('match'));
-  if (!query) { $('matches').textContent=''; return; }
-  const found = knowledge.filter(e => normalize([e.data.title,e.data.desc,e.data.summary,...e.data.technical,e.data.example].join(' ')).includes(query));
-  for (const result of found) {
-    const entry = entries.get(result.path);
-    if (!entry) continue;
-    entry.card.classList.add('match');
-    reveal(entry);
-  }
-  $('matches').textContent = `${found.length} mục khớp`;
-  if (found[0]) requestAnimationFrame(() => entries.get(found[0].path)?.card.scrollIntoView({block:'nearest',inline:'nearest',behavior:reduce.matches?'instant':'smooth'}));
-  autoFit = false;
-  refresh();
+
+function jump(entry) {
+  if (!entry) return;
+  switchSystem('map');
+  reveal(entry);
+  if (entry.list) setOpen(entry, true);
+  inspect(entry);
+  requestAnimationFrame(() => entry.card.scrollIntoView({ block: 'center', behavior: reduce.matches ? 'instant' : 'smooth' }));
+}
+
+const parts = [
+  {title:'Mục tiêu',summary:'Xây dựng lớp hạ tầng số bổ trợ cứu nạn với phần mềm, AI cục bộ, vô tuyến và thuật toán lõi.',map:'1',html:`<p>Xây dựng hệ thống thuật toán lõi kết hợp phần mềm đa nền tảng, trợ lý AI cục bộ và thiết bị vô tuyến tầm xa, đóng vai trò lớp hạ tầng số bổ trợ trực tiếp cho cơ quan chức năng.</p><h3>5 tiêu chí kỹ thuật</h3><ol><li>Truyền tin thích ứng: Internet (HTTP) → SMS nén &lt;160 ký tự → LoRa 433 MHz.</li><li>Định vị nạn nhân mất GPS bằng vòng an toàn và trạm cơ động.</li><li>Đánh giá sớm nguy cơ sạt lở đất thuần tính toán, không cảm biến, có con người kiểm duyệt.</li><li>Tôn trọng thẩm quyền theo Cấp 1 – Cấp 2 – Cấp 3 – Cấp 3’ và 4 mốc trạng thái.</li><li>Vận hành Offline-first cho dữ liệu và AI cục bộ.</li></ol>`},
+  {title:'Ý nghĩa',summary:'Hỗ trợ cầu cứu và phòng tránh thiên tai tại địa bàn; kết nối kiến thức Toán, Vật lý và Tin học.',map:'1',html:`<h3>Ý nghĩa thực tiễn</h3><p>Triển khai tại xã/phường vùng bão lũ, sạt lở và khu du lịch rừng núi; hỗ trợ người dân cầu cứu một chạm không cần đăng nhập, tra cứu danh bạ khẩn cấp theo GPS, hỏi đáp phòng tránh thiên tai offline và giúp trực ban chuyển tiếp chính xác.</p><h3>Ý nghĩa khoa học &amp; học tập</h3><ul><li><strong>Toán học:</strong> hình học giải tích, lượng giác, duyệt đồ thị BFS.</li><li><strong>Vật lý:</strong> truyền sóng vô tuyến, Mohr–Coulomb, van Genuchten và Green–Ampt.</li><li><strong>Tin học:</strong> hệ phân tán, AES-GCM ngoại tuyến, LLM Ollama, STM32/LoRa.</li></ul>`},
+  {title:'Tính mới & Tính sáng tạo',summary:'Năm đóng góp kết hợp tổ chức mở, định vị NO_GPS, Zero-Sensor, Local AI và chịu lỗi mạng.',map:'4',html:`<div class="table-wrap"><table class="content-table"><thead><tr><th>Giải pháp cũ</th><th>Điểm mới của dự án</th></tr></thead><tbody><tr><td>Quản lý quân số nội bộ, tự điều phối gây chồng chéo</td><td>Mô hình “Vừa Dân – Vừa Cơ quan”, cấp trung tính 1–2–3–3’, Guest SOS hai pha</td></tr><tr><td>Bỏ qua NO_GPS hoặc điền tọa độ giả</td><td><strong>TT1:</strong> R<sub>vùng</sub>=r+k, giao miền Node dã chiến và FIND/PING</td></tr><tr><td>Phụ thuộc cảm biến độ ẩm chôn đất</td><td><strong>TT2 Zero-Sensor:</strong> DEM 30×30 m, lực hút đất chưa bão hòa, 9 kịch bản</td></tr><tr><td>AI phụ thuộc API đám mây hoặc tự quyết định</td><td>Ollama/Qwen 2.5 offline, Human-in-the-loop, không tư vấn y tế, fallback &lt;0,05 giây</td></tr><tr><td>Phụ thuộc Internet và máy chủ đám mây</td><td>HTTP → SMS &lt;160 ký tự → LoRa; UnsentForms mã hóa và Offline-first tại Cấp 3</td></tr></tbody></table></div>`},
+  {title:'Thuật toán',summary:'TT1 xử lý tìm kiếm NO_GPS; TT2 tính nguy cơ sạt lở; khử trùng và gom vùng thuộc backend.',map:'4',showTT1:true,html:`<h3>TT1 — Tìm kiếm &amp; định vị NO_GPS</h3><p>Cô lập luồng device_id/TARGET_ID, không tạo tọa độ giả; nhịp phát 5 phút/lần trong cửa sổ 10 giây; lưu vết RAM 15 phút và microSD. Dựng vòng an toàn, cắt giao đa trạm và chốt tầm gần bằng FIND/PING.</p><div class="equation-list" aria-label="Công thức định vị TT1"><div class="equation"><strong>R<sub>vùng</sub> = r + k</strong></div><div class="equation">r = d &middot; sin(&alpha;)</div><div class="equation">(x &minus; x<sub>B</sub>)<sup>2</sup> + (y &minus; y<sub>B</sub>)<sup>2</sup> &le; R<sub>vùng</sub><sup>2</sup></div></div><h3>TT2 — Sạt lở đất thuần tính toán (Zero-Sensor)</h3><p>Bốn đầu vào: góc dốc α từ DEM, loại đất, thảm phủ và mưa theo giờ. Lưới DEM 30 m × 30 m (S=900 m²; S<sub>t</sub>=S/cos α), quét độ dày H<sub>k</sub> tới H<sub>max</sub>. Hệ số an toàn FS=F<sub>giữ</sub>/F<sub>kéo</sub>.</p><div class="table-wrap"><table class="content-table"><thead><tr><th>Thành phần</th><th>Mô hình tính</th></tr></thead><tbody><tr><td>Lực kéo</td><td><span class="math-inline">P = P<sub>d</sub> + P<sub>n</sub> + P<sub>tải</sub>; F<sub>kéo</sub> = P &middot; sin(&alpha;); N = P &middot; cos(&alpha;)</span></td></tr><tr><td>Lực giữ</td><td><span class="math-inline">F<sub>giữ</sub> = F<sub>ms</sub> + F<sub>d</sub> + F<sub>r</sub> + F<sub>hút</sub> + F<sub>kè</sub>; F<sub>ms</sub> = &mu;(N &minus; F<sub>đẩy</sub>)</span></td></tr><tr><td>Thủy văn từng giờ</td><td><span class="math-inline">I<sub>d</sub> &rarr; W<sub>mới</sub> &rarr; z &rarr; &theta;<sub>tb</sub></span>; lực hút van Genuchten mất khi đáy khối đã ướt</td></tr></tbody></table></div><ol><li>Mưa tới mặt dốc: <span class="math-inline">I<sub>d</sub> = I &middot; (1 &minus; 0,2 &middot; C<sub>v</sub>)/(1000 &middot; cos(&alpha;))</span></li><li>Nước tích trong đất: <span class="math-inline">W<sub>mới</sub> = max(0; W<sub>cũ</sub> + min(I<sub>d</sub>; K) &minus; d)</span></li><li>Độ sâu đã ướt: <span class="math-inline">z = min(H<sub>max</sub>; W/(&theta;<sub>s</sub> &minus; &theta;<sub>0</sub>))</span></li><li>Độ ẩm trung bình: <span class="math-inline">&theta;<sub>tb</sub> = &theta;<sub>0</sub> + (&theta;<sub>s</sub> &minus; &theta;<sub>0</sub>) &middot; min(z; H<sub>k</sub>)/H<sub>k</sub></span></li><li>Nếu z &lt; H<sub>k</sub>, tính <span class="math-inline">&beta;, p<sub>mao</sub> và p<sub>hút</sub> = min(&beta; &middot; p<sub>mao</sub>; 50 kPa)</span>.</li></ol><div class="table-wrap"><table class="content-table"><thead><tr><th>Điều kiện</th><th>Kết quả minh họa Feralit</th></tr></thead><tbody><tr><td>α=35°, Hk=2 m, θ0=0,25; trước mưa</td><td>FS≈1,24 → 1,96 · An toàn</td></tr><tr><td>Ướt hết tầng đất 2 m</td><td>FS≈0,88 · Sạt lở</td></tr></tbody></table></div><p>Ngưỡng: Xanh FS&gt;1,3; Vàng 1,0&lt;FS≤1,3; Đỏ FS≤1,0. Mô phỏng 9 kịch bản: cây cối 6 mức thảm phủ, bạt taluy, lớp sét yếu, nước ngầm dâng, suối xói chân dốc, đất mỏng/khe nứt trên đá, tải nhà/xe 10–25 kPa và tường kè Rankine. BFS gộp ô Đỏ và tính V=∑S·H<sub>t</sub>.</p><h3>Xử lý dữ liệu lõi/backend</h3><p>Khử trùng client_event_id hợp nhất SOS hai pha và SMS dự phòng; gom nhóm cảnh báo Xanh – Vàng – Đỏ và đồng bộ vùng đã duyệt xuống GeofenceEngine. Đây không phải TT1 hoặc TT2.</p>`},
+  {title:'Kiến trúc',summary:'Bốn phân hệ AI, Phần mềm, Phần cứng, Thuật toán; phân cấp dữ liệu và vòng vận hành bốn tầng.',map:'2',html:`<h3>Bốn phân hệ</h3><ol><li><strong>AI:</strong> Ollama/Qwen 2.5, citizen-chat, dispatch-assist, Keyword Fallback.</li><li><strong>Phần mềm:</strong> Android; FastAPI + PostgreSQL; Web React admin-web + PC PySide6.</li><li><strong>Phần cứng:</strong> SOS Beacon, Relay Node, LoRa Gateway, Rescue Field Terminal.</li><li><strong>Thuật toán:</strong> TT1 tìm kiếm NO_GPS; TT2 đánh giá sạt lở Zero-Sensor.</li></ol><h3>Phân cấp dữ liệu</h3><div class="table-wrap"><table class="content-table"><thead><tr><th>Cấp</th><th>Phạm vi / vai trò</th></tr></thead><tbody><tr><td>Cấp 1</td><td>Quốc gia / Trung ương</td></tr><tr><td>Cấp 2</td><td>Tỉnh / Thành phố · province_code</td></tr><tr><td>Cấp 3</td><td>Phường / Xã / Đặc khu · commune_code · Offline-first</td></tr><tr><td>Cấp 3’</td><td>Cơ quan tương đương nhận chuyển tiếp song song qua API/Webhook/Phiếu tóm tắt</td></tr></tbody></table></div><h3>Vòng lặp vận hành 4 tầng</h3><ol><li>Tiếp nhận HTTP/SMS/LoRa và TT1.</li><li>Khử trùng client_event_id và đánh giá TT2.</li><li>Con người duyệt, phát cảnh báo ngoại tuyến.</li><li>Chuyển tiếp Cấp 3’ và phản hồi 4 mốc: Đã tiếp nhận → Đã chuyển cơ quan chức năng → Đang ứng cứu → Hoàn tất.</li></ol>`},
+  {title:'Sự cấp thiết & Kết luận',summary:'Ba điểm nghẽn thực tế, kết quả kiểm thử theo hồ sơ và các giới hạn cần tiếp tục kiểm chứng.',map:'6',html:`<h3>Ba điểm nghẽn thực tiễn</h3><ol><li>Mất điện/sập sóng và lúng túng liên hệ đầu mối tại chỗ.</li><li>Mất định vị NO_GPS làm kéo dài thời gian tìm kiếm.</li><li>Thiếu cảnh báo sạt lở tại chỗ; quản lý quân số nội bộ có thể chồng chéo thẩm quyền.</li></ol><h3>Kết quả kiểm thử được báo cáo</h3><div class="table-wrap"><table class="content-table"><thead><tr><th>Hạng mục</th><th>Kết quả</th></tr></thead><tbody><tr><td>Backend FastAPI</td><td>272/272 ca đạt; TT1 &lt;0,01 giây</td></tr><tr><td>Web PC Admin</td><td>51/51 Vitest; 9/9 API báo cáo</td></tr><tr><td>App điều hành PC PySide6</td><td>63/63 ca đạt</td></tr><tr><td>App Android</td><td>70/70 unit test; UnsentForms mã hóa ngoại tuyến</td></tr><tr><td>TT2 / SATLO</td><td>Hiệu chỉnh 2 đợt mưa bão tại Trà Bồng (Quảng Ngãi); r&gt;0,92; NSE&gt;0; mô phỏng 9 kịch bản</td></tr><tr><td>Local AI</td><td>Ollama offline; Keyword Fallback &lt;0,05 giây</td></tr><tr><td>Phần cứng LoRa</td><td>Thiết kế 4 lớp và linh kiện STM32/SX1278/NEO-M8N; firmware và đo kiểm thực địa đang hoàn thiện</td></tr></tbody></table></div><h3>Hạn chế và hướng phát triển</h3><p>Tầm phủ LoRa đồi núi phụ thuộc vị trí Relay Node. TT2 mới hiệu chỉnh trên hai đợt mưa bão, chưa kiểm định độc lập.</p><ol><li>Hoàn thiện firmware Deep Sleep và đo thực địa LoRa đa nút.</li><li>Phát triển mạng tự phục hồi Self-healing Mesh.</li><li>Tích hợp GIS và trạm đo mưa tự động địa phương.</li></ol>`}
+];
+
+function renderBriefing() {
+  const cards = $('cards');
+  parts.forEach((part, index) => {
+    const article = el('article','brief-card');
+    article.id = `part-${index+1}`;
+    article.dataset.part = String(index+1);
+    const toggle = el('button','card-toggle');
+    const number = el('span','card-number',`0${index+1}`);
+    const text = el('span');
+    text.append(el('span','card-title',part.title), el('span','card-summary',part.summary));
+    const arrow = el('span','card-chevron');
+    toggle.type = 'button';
+    toggle.setAttribute('aria-expanded','false');
+    toggle.append(number, text, arrow);
+    const panel = el('div','card-panel');
+    const inner = el('div','card-panel-inner');
+    const content = el('div','card-content');
+    content.innerHTML = part.html;
+    const actions = el('div','card-actions');
+    const collapse = el('button','collapse-card','▲ Thu gọn');
+    const mapLink = el('button','collapse-card','Xem nhánh trên Sơ đồ');
+    collapse.type = mapLink.type = 'button';
+    collapse.onclick = () => togglePart(article, false);
+    mapLink.onclick = () => jump(entries.get(part.map));
+    actions.append(collapse, mapLink);
+    if (part.showTT1) {
+      const tt1Link = el('button','collapse-card accent','Thử nghiệm mô phỏng TT1 →');
+      tt1Link.type = 'button';
+      tt1Link.onclick = () => switchSystem('tt1');
+      actions.append(tt1Link);
+    }
+    content.append(actions);
+    inner.append(content);
+    panel.append(inner);
+    toggle.onclick = () => togglePart(article, !article.classList.contains('open'));
+    article.append(toggle, panel);
+    cards.append(article);
+  });
+}
+
+function togglePart(article, open) {
+  article.classList.toggle('open', open);
+  article.querySelector('.card-toggle').setAttribute('aria-expanded', String(open));
+  if (!open) article.scrollIntoView({ behavior: reduce.matches ? 'instant' : 'smooth', block: 'nearest' });
+}
+renderBriefing();
+
+function switchSystem(system) {
+  const isMap = system === 'map';
+  const isBrief = system === 'brief';
+  const isTT1 = system === 'tt1';
+
+  $('mapTab').setAttribute('aria-pressed', String(isMap));
+  $('briefTab').setAttribute('aria-pressed', String(isBrief));
+  $('tt1Tab').setAttribute('aria-pressed', String(isTT1));
+
+  $('mapTools').hidden = !isMap;
+  $('briefTools').hidden = !isBrief;
+  $('tt1Tools').hidden = !isTT1;
+
+  $('mapView').hidden = !isMap;
+  $('mapControls').hidden = !isMap;
+  $('briefing').hidden = !isBrief;
+  $('tt1View').hidden = !isTT1;
+
+  if (!isMap) closeDrawer();
+  if (isMap) schedule();
+  if (isTT1 && window.__tt1) window.__tt1.onShow();
+}
+
+$('mapTab').onclick = () => switchSystem('map');
+$('briefTab').onclick = () => switchSystem('brief');
+$('tt1Tab').onclick = () => switchSystem('tt1');
+
+$('openAll').onclick = () => $('cards').querySelectorAll('.brief-card').forEach(card => togglePart(card, true));
+$('closeAll').onclick = () => $('cards').querySelectorAll('.brief-card').forEach(card => togglePart(card, false));
+
+function filterCards(query) {
+  const q = normalize(query.trim());
+  $('cards').querySelectorAll('.brief-card').forEach(card => {
+    const match = !q || normalize(card.textContent).includes(q);
+    card.hidden = !match;
+    if (q && match) togglePart(card, true);
+  });
+}
+$('briefSearch').addEventListener('input', event => filterCards(event.target.value));
+
+$('mapSearch').addEventListener('input', event => {
+  const q = normalize(event.target.value.trim());
+  entries.forEach(entry => {
+    entry.card.classList.remove('match');
+    if (q && normalize([entry.data.title, entry.data.desc, entry.data.summary, ...entry.data.technical, entry.data.example].join(' ')).includes(q)) {
+      entry.card.classList.add('match');
+      reveal(entry);
+    }
+  });
+  schedule();
 });
-document.addEventListener('keydown',event => {
-  if (event.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { event.preventDefault(); search.focus(); }
-  if (event.key === 'Escape') {
-    if ($('chatPanel').classList.contains('open')) showChat(false);
-    else closeInspector();
+
+document.querySelectorAll('.jumpbar a').forEach(link => {
+  link.addEventListener('click', event => {
+    event.preventDefault();
+    $(link.getAttribute('href').slice(1))?.scrollIntoView({ behavior: reduce.matches ? 'instant' : 'smooth', block: 'start' });
+  });
+});
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') closeDrawer();
+  if (event.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+    if (!$('mapView').hidden) { event.preventDefault(); $('mapSearch').focus(); }
+    else if (!$('briefing').hidden) { event.preventDefault(); $('briefSearch').focus(); }
   }
 });
 
 const theme = $('theme');
-try { if (localStorage.getItem('rescuemap-theme') === 'dark') {
-  document.documentElement.dataset.theme='dark';
-  theme.setAttribute('aria-checked','true');
-  theme.setAttribute('aria-label','Giao diện sáng');
-} } catch {}
-theme.addEventListener('click',() => {
+function syncThemeLabel(dark) {
+  theme.setAttribute('aria-checked', String(dark));
+  theme.setAttribute('aria-label', dark ? 'Giao diện sáng' : 'Giao diện tối');
+}
+try {
+  if (localStorage.getItem('rescuemap-theme') === 'dark') {
+    document.documentElement.dataset.theme = 'dark';
+    syncThemeLabel(true);
+  }
+} catch {}
+theme.onclick = () => {
   const dark = document.documentElement.dataset.theme !== 'dark';
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  theme.setAttribute('aria-checked',String(dark));
-  theme.setAttribute('aria-label',dark?'Giao diện sáng':'Giao diện tối');
-  try { localStorage.setItem('rescuemap-theme',dark?'dark':'light'); } catch {}
-});
-window.addEventListener('resize',schedule);
-refresh();
-drawWires();
-requestAnimationFrame(schedule);
+  syncThemeLabel(dark);
+  try { localStorage.setItem('rescuemap-theme', dark ? 'dark' : 'light'); } catch {}
+  if (window.__tt1) window.__tt1.redraw();
+};
+
+/* =====================================================================
+   TAB 3: TT1 NO_GPS BLIND TEST SIMULATOR (SCOPED, THEME-AWARE, PAN/ZOOM)
+   ===================================================================== */
+(function initTT1() {
+  const MAP_SIZE = 2000;
+  const SERVO_ERR_DEG = 1.0;
+  const RSSI0 = -32.0;
+
+  const ENVS = {
+    DONGBANG: { name: 'Đồng bằng', n: 2.20, suggestK: 20, noiseDb: 0.25, lobe: 0.04, azErr: 0.45 },
+    DOI:      { name: 'Đồi núi',   n: 2.55, suggestK: 45, noiseDb: 0.50, lobe: 0.12, azErr: 0.75 },
+    RUNG:     { name: 'Rừng rậm',  n: 2.85, suggestK: 75, noiseDb: 0.80, lobe: 0.22, azErr: 0.90 },
+    KHENUI:   { name: 'Khe núi',   n: 3.15, suggestK: 115, noiseDb: 1.10, lobe: 0.34, azErr: 1.00 }
+  };
+
+  const state = {
+    tool: 'victim',
+    envKey: 'DOI',
+    kValue: 45,
+    node1: { x: 600, y: 600 },
+    node2: { x: 1420, y: 680 },
+    useNode2: false,
+    victim: null,
+    revealVictim: false,
+    victimFlashStart: 0,
+    cycle: 1,
+    sweeping: false,
+    sweepProgress: 0,
+    sweepAngle: 0,
+    polarData: [],
+    res1: null,
+    res2: null,
+    interArea: 0,
+    reducePct: 0,
+    zoom: false,
+    manualView: false,
+    logs: []
+  };
+
+  let rafId = null;
+  let flashRafId = null;
+  let viewRect = { minX: 0, maxX: MAP_SIZE, minY: 0, maxY: MAP_SIZE };
+
+  const mapCanvas = $('mapCanvas');
+  const mapCtx = mapCanvas.getContext('2d');
+  const polarCanvas = $('polarCanvas');
+  const polarCtx = polarCanvas.getContext('2d');
+
+  const degToRad = d => (d * Math.PI) / 180;
+  const radToDeg = r => (r * 180) / Math.PI;
+  const normAngle = a => ((a % 360) + 360) % 360;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const dist2D = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
+
+  function getPalette() {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    return dark ? {
+      bg: '#0c0c0f',
+      gridMajor: '#27272a',
+      gridMinor: '#18181b',
+      border: '#3f3f46',
+      tick: '#a1a1aa',
+      text: '#f4f4f5',
+      halo: 'rgba(12,12,15,0.88)',
+      node1: '#38bdf8',
+      node2: '#fbbf24',
+      zone1Stroke: '#f87171',
+      zone1Fill: 'rgba(248,113,113,0.14)',
+      zone2Stroke: '#fbbf24',
+      zone2Fill: 'rgba(251,191,36,0.12)',
+      intersectFill: 'rgba(167,139,250,0.28)',
+      errStroke: '#facc15',
+      errDash: 'rgba(250,204,21,0.85)',
+      lineOB: 'rgba(228,228,231,0.68)',
+      lineOA: '#38bdf8',
+      northLine: '#71717a',
+      beamFill: 'rgba(56,189,248,0.16)',
+      beamStroke: '#38bdf8',
+      victim: '#34d399',
+      victimGlow: 'rgba(52,211,153,0.24)',
+      victimRing: '#ecfdf5',
+      victimText: '#6ee7b7',
+      iconBorder: '#09090b',
+      compassBg: 'rgba(24,24,27,0.92)',
+      compassStroke: '#3f3f46',
+      compassNorth: '#f87171',
+      compassSouth: '#d4d4d8',
+      scaleBar: '#e4e4e7',
+      polarGrid: '#27272a',
+      polarCurve: '#38bdf8',
+      polarFill: 'rgba(56,189,248,0.22)',
+      polarSweep: '#facc15',
+      polarPeak: '#f87171',
+      flashRgb: '52,211,153',
+      errPass: '#4ade80',
+      errFail: '#f87171'
+    } : {
+      bg: '#f8fafc',
+      gridMajor: '#cbd5e1',
+      gridMinor: '#e2e8f0',
+      border: '#94a3b8',
+      tick: '#475569',
+      text: '#0f172a',
+      halo: 'rgba(248,250,252,0.92)',
+      node1: '#0369a1',
+      node2: '#b45309',
+      zone1Stroke: '#dc2626',
+      zone1Fill: 'rgba(220,38,38,0.11)',
+      zone2Stroke: '#d97706',
+      zone2Fill: 'rgba(217,119,6,0.10)',
+      intersectFill: 'rgba(109,40,217,0.22)',
+      errStroke: '#ca8a04',
+      errDash: 'rgba(202,138,4,0.85)',
+      lineOB: 'rgba(51,65,85,0.68)',
+      lineOA: '#0284c7',
+      northLine: '#64748b',
+      beamFill: 'rgba(2,132,199,0.14)',
+      beamStroke: '#0284c7',
+      victim: '#047857',
+      victimGlow: 'rgba(4,120,87,0.18)',
+      victimRing: '#ffffff',
+      victimText: '#065f46',
+      iconBorder: '#ffffff',
+      compassBg: 'rgba(255,255,255,0.92)',
+      compassStroke: '#cbd5e1',
+      compassNorth: '#dc2626',
+      compassSouth: '#475569',
+      scaleBar: '#334155',
+      polarGrid: '#cbd5e1',
+      polarCurve: '#0284c7',
+      polarFill: 'rgba(2,132,199,0.16)',
+      polarSweep: '#d97706',
+      polarPeak: '#dc2626',
+      flashRgb: '4,120,87',
+      errPass: '#15803d',
+      errFail: '#dc2626'
+    };
+  }
+
+  function bearingNorthDeg(from, to) {
+    return normAngle(radToDeg(Math.atan2(to.x - from.x, to.y - from.y)));
+  }
+
+  function calcTrueRSSI(d, env) {
+    return RSSI0 - 10 * env.n * Math.log10(Math.max(1, d));
+  }
+
+  function estimateDistFromRSSI(rssi, env) {
+    return clamp(Math.pow(10, (RSSI0 - rssi) / (10 * env.n)), 5, 3000);
+  }
+
+  function computeZone(node, env, rssi, azDeg, kVal) {
+    const d = estimateDistFromRSSI(rssi, env);
+    const alpha = SERVO_ERR_DEG;
+    const alphaRad = degToRad(alpha);
+    const oa = d * Math.cos(alphaRad);
+    const r = d * Math.sin(alphaRad);
+    const k = Math.max(0, Number(kVal) || 0);
+    const rv = r + k;
+
+    const azRad = degToRad(azDeg);
+    const bx = node.x + d * Math.sin(azRad);
+    const by = node.y + d * Math.cos(azRad);
+
+    const azSideRad = degToRad(azDeg - alpha);
+    const ax = node.x + oa * Math.sin(azSideRad);
+    const ay = node.y + oa * Math.cos(azSideRad);
+
+    const area = Math.PI * rv * rv;
+    return { node: { ...node }, rssi, azDeg: normAngle(azDeg), d, alpha, oa, r, k, rv, ax, ay, bx, by, area };
+  }
+
+  function buildPolarCurve(peakAz, baseRssi, env) {
+    const pts = [];
+    const lobe1 = normAngle(peakAz + 62 + (Math.random() - 0.5) * 20);
+    const lobe2 = normAngle(peakAz - 78 + (Math.random() - 0.5) * 20);
+    for (let a = 0; a < 360; a += 2) {
+      const main = Math.pow((1 + Math.cos(degToRad(a - peakAz))) / 2, 4);
+      const s1 = env.lobe * Math.pow((1 + Math.cos(degToRad(a - lobe1))) / 2, 10);
+      const s2 = env.lobe * 0.7 * Math.pow((1 + Math.cos(degToRad(a - lobe2))) / 2, 10);
+      const gain = clamp(0.16 + 0.84 * main + s1 + s2, 0.14, 1.0);
+      pts.push({ angle: a, gain, rssi: baseRssi - 24 * (1 - gain) });
+    }
+    return pts;
+  }
+
+  function circleIntersectionArea(c1, c2) {
+    const d = Math.hypot(c2.bx - c1.bx, c2.by - c1.by);
+    const r1 = c1.rv, r2 = c2.rv;
+    if (r1 <= 0 || r2 <= 0 || d >= r1 + r2) return 0;
+    if (d <= Math.abs(r1 - r2)) return Math.PI * Math.pow(Math.min(r1, r2), 2);
+    const p1 = r1 * r1 * Math.acos(clamp((d * d + r1 * r1 - r2 * r2) / (2 * d * r1), -1, 1));
+    const p2 = r2 * r2 * Math.acos(clamp((d * d + r2 * r2 - r1 * r1) / (2 * d * r2), -1, 1));
+    const sq = Math.max(0, (-d + r1 + r2) * (d + r1 - r2) * (d - r1 + r2) * (d + r1 + r2));
+    return p1 + p2 - 0.5 * Math.sqrt(sq);
+  }
+
+  function addLog(msg) {
+    const t = `T+${(state.cycle - 1) * 5}p`;
+    state.logs.unshift({ t, msg });
+    if (state.logs.length > 30) state.logs.pop();
+    const list = $('logList');
+    const frag = document.createDocumentFragment();
+    for (const row of state.logs) {
+      const div = el('div', 'tt1-log-item');
+      div.append(el('span', 'tt1-log-time', `[${row.t}]`), document.createTextNode(' ' + row.msg));
+      frag.append(div);
+    }
+    list.replaceChildren(frag);
+  }
+
+  function setTool(tool) {
+    state.tool = tool;
+    $('toolVictimBtn').classList.toggle('active-tool', tool === 'victim');
+    $('toolNode1Btn').classList.toggle('active-tool', tool === 'node1');
+    $('toolNode2Btn').classList.toggle('active-tool', tool === 'node2');
+    const guide = $('mapGuide');
+    if (tool === 'victim') guide.textContent = 'Bấm đặt nạn nhân (tự ẩn sau 0,6s) · Kéo di chuyển · Cuộn zoom';
+    else if (tool === 'node1') guide.textContent = 'Bấm dời trạm cố định O (Node 1) · Kéo di chuyển · Cuộn zoom';
+    else guide.textContent = 'Bấm đặt Node 2 dã chiến · Kéo di chuyển · Cuộn zoom';
+  }
+
+  function updateBadge(text, variant) {
+    const badge = $('victimBadge');
+    badge.className = `top-pill ${variant}`;
+    badge.replaceChildren(el('span','pip'), el('span','',text));
+  }
+
+  function syncControls() {
+    $('node1X').value = Math.round(state.node1.x);
+    $('node1Y').value = Math.round(state.node1.y);
+    $('zoomToggle').checked = state.zoom;
+    $('zoomQuickBtn').textContent = state.zoom ? 'Toàn bản đồ' : 'Phóng to vùng';
+    $('cycleBadge').textContent = `Nhịp ${state.cycle} • T+${(state.cycle - 1) * 5} phút`;
+
+    const scanBtn = $('scanBtn');
+    const revealBtn = $('revealBtn');
+    const vStatus = $('victimStatus');
+    const canExport = Boolean(state.res1 && !state.sweeping);
+
+    scanBtn.disabled = !state.victim || state.sweeping;
+    scanBtn.classList.toggle('pulse', Boolean(state.victim && !state.res1 && !state.sweeping));
+
+    revealBtn.disabled = !state.victim || !state.res1 || state.sweeping;
+    revealBtn.classList.toggle('reveal-on', state.revealVictim);
+    revealBtn.textContent = state.revealVictim ? 'Ẩn nạn nhân thật' : 'Hiện nạn nhân thật';
+
+    $('exportBtn').disabled = !canExport;
+    $('tt1TopExport').disabled = !canExport;
+
+    if (!state.victim) {
+      updateBadge('Chưa đặt nạn nhân', 'warn');
+      vStatus.className = 'tt1-status-pill';
+      vStatus.textContent = 'Bấm 1 điểm bất kỳ trên bản đồ để đặt nạn nhân. Điểm sẽ chớp nhẹ rồi tự ẩn ngay.';
+    } else if (state.sweeping) {
+      updateBadge('Đang quét 360°...', 'info');
+      vStatus.className = 'tt1-status-pill scanning';
+      vStatus.textContent = 'Ăng-ten đang quay quét tín hiệu LoRa từ mục tiêu bị ẩn...';
+    } else if (state.revealVictim) {
+      updateBadge('Đang hiện đối chứng', 'ok');
+      vStatus.className = 'tt1-status-pill ready';
+      vStatus.textContent = 'Đang hiển thị vị trí nạn nhân thật để đối chứng với vòng bao.';
+    } else {
+      updateBadge('Nạn nhân đang ẩn', 'info');
+      vStatus.className = 'tt1-status-pill ready';
+      vStatus.textContent = state.res1
+        ? 'Đã khoanh vùng xong. Bấm “Hiện nạn nhân thật” để kiểm tra kết quả.'
+        : 'Đã lưu và ẩn vị trí nạn nhân! Bấm “Quét 360° & Vẽ vòng khoanh tròn”.';
+    }
+  }
+
+  function clearScanResults() {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    state.sweeping = false;
+    state.sweepProgress = 0;
+    state.sweepAngle = 0;
+    state.polarData = [];
+    state.res1 = null;
+    state.res2 = null;
+    state.interArea = 0;
+    state.reducePct = 0;
+    state.revealVictim = false;
+    state.zoom = false;
+    state.manualView = false;
+    updatePanels();
+    syncControls();
+    drawMap();
+    drawPolar();
+  }
+
+  function placeVictim(pt) {
+    state.victim = pt;
+    state.victimFlashStart = performance.now();
+    clearScanResults();
+    addLog('Đã đặt vị trí nạn nhân và tự động ẩn (sẵn sàng quét).');
+    if (flashRafId) cancelAnimationFrame(flashRafId);
+    function animateFlash(now) {
+      drawMap();
+      if (now - state.victimFlashStart < 650) {
+        flashRafId = requestAnimationFrame(animateFlash);
+      } else {
+        flashRafId = null;
+        drawMap();
+      }
+    }
+    flashRafId = requestAnimationFrame(animateFlash);
+  }
+
+  function startScan() {
+    if (!state.victim || state.sweeping) return;
+    if (rafId) cancelAnimationFrame(rafId);
+
+    const env = ENVS[state.envKey];
+    state.revealVictim = false;
+
+    const d1 = dist2D(state.node1, state.victim);
+    const az1True = bearingNorthDeg(state.node1, state.victim);
+    const rssi1 = calcTrueRSSI(d1, env) + (Math.random() * 2 - 1) * env.noiseDb;
+    const az1 = normAngle(az1True + (Math.random() * 2 - 1) * env.azErr);
+    state.res1 = computeZone(state.node1, env, rssi1, az1, state.kValue);
+    state.polarData = buildPolarCurve(az1, rssi1, env);
+
+    if (state.useNode2) {
+      const d2 = dist2D(state.node2, state.victim);
+      const az2True = bearingNorthDeg(state.node2, state.victim);
+      const rssi2 = calcTrueRSSI(d2, env) + (Math.random() * 2 - 1) * env.noiseDb;
+      const az2 = normAngle(az2True + (Math.random() * 2 - 1) * env.azErr);
+      state.res2 = computeZone(state.node2, env, rssi2, az2, state.kValue);
+      state.interArea = circleIntersectionArea(state.res1, state.res2);
+      state.reducePct = state.res1.area > 0 ? clamp((1 - state.interArea / state.res1.area) * 100, 0, 100) : 0;
+    } else {
+      state.res2 = null;
+      state.interArea = 0;
+      state.reducePct = 0;
+    }
+
+    state.sweeping = true;
+    state.sweepProgress = 0;
+    state.sweepAngle = 0;
+    syncControls();
+    updatePanels();
+
+    const start = performance.now();
+    const duration = reduce.matches ? 200 : 1100;
+    const targetAz = state.res1.azDeg;
+
+    function step(now) {
+      const p = clamp((now - start) / duration, 0, 1);
+      const eased = 1 - Math.pow(1 - p, 2);
+      state.sweepProgress = p;
+      state.sweepAngle = normAngle(eased * (360 + targetAz));
+      drawMap();
+      drawPolar();
+      if (p < 1) {
+        rafId = requestAnimationFrame(step);
+      } else {
+        rafId = null;
+        state.sweeping = false;
+        state.sweepProgress = 1;
+        state.sweepAngle = targetAz;
+        if (state.zoom) state.manualView = false;
+        addLog(`Quét xong: θ=${state.res1.azDeg.toFixed(1)}°, d=${state.res1.d.toFixed(1)} m, R_vùng=${state.res1.rv.toFixed(1)} m (k=${state.res1.k.toFixed(1)} m).`);
+        syncControls();
+        updatePanels();
+        drawMap();
+        drawPolar();
+      }
+    }
+    rafId = requestAnimationFrame(step);
+  }
+
+  function reapplyK() {
+    if (!state.res1) {
+      const kp = $('kPreview');
+      if (kp) kp.textContent = `${state.kValue.toFixed(1)} m`;
+      return;
+    }
+    const env = ENVS[state.envKey];
+    state.res1 = computeZone(state.node1, env, state.res1.rssi, state.res1.azDeg, state.kValue);
+    if (state.res2) {
+      state.res2 = computeZone(state.node2, env, state.res2.rssi, state.res2.azDeg, state.kValue);
+      state.interArea = circleIntersectionArea(state.res1, state.res2);
+      state.reducePct = state.res1.area > 0 ? clamp((1 - state.interArea / state.res1.area) * 100, 0, 100) : 0;
+    }
+    updatePanels();
+    drawMap();
+  }
+
+  function updatePanels() {
+    const out = $('outGrid');
+    const ver = $('verifyBanner');
+    const fbox = $('formulaBox');
+
+    if (!state.res1 || state.sweeping) {
+      ver.className = state.sweeping ? 'tt1-verify blind' : 'tt1-verify';
+      ver.textContent = state.sweeping
+        ? 'Ăng-ten đang quay quét 360° tìm góc tín hiệu mạnh nhất...'
+        : state.victim
+          ? 'Đã đặt & ẩn vị trí nạn nhân. Hãy nhấn “Quét 360° & Vẽ vòng khoanh tròn”.'
+          : 'Đặt vị trí nạn nhân trên bản đồ, sau đó nhấn “Quét 360° & Vẽ vòng khoanh tròn”.';
+      out.innerHTML = `
+        <div class="tt1-stat"><div class="k">RSSI Node 1</div><div class="v">—</div></div>
+        <div class="tt1-stat"><div class="k">Góc ăng-ten (θ)</div><div class="v">—</div></div>
+        <div class="tt1-stat"><div class="k">Khoảng cách d = OB</div><div class="v">—</div></div>
+        <div class="tt1-stat"><div class="k">Cạnh kề OA</div><div class="v">—</div></div>
+        <div class="tt1-stat"><div class="k">Sai số servo r</div><div class="v">—</div></div>
+        <div class="tt1-stat"><div class="k">Bù trễ k (tự nhập)</div><div class="v" id="kPreview">${state.kValue.toFixed(1)} m</div></div>
+        <div class="tt1-stat highlight"><div class="k">Bán kính R_vùng</div><div class="v">—</div></div>
+        <div class="tt1-stat"><div class="k">Tâm B(x_B, y_B)</div><div class="v">—</div></div>
+      `;
+      fbox.textContent = state.sweeping ? 'Đang thu thập biểu đồ RSSI theo góc quay...' : 'Chưa có dữ liệu quét.';
+      return;
+    }
+
+    const r1 = state.res1;
+    if (state.revealVictim && state.victim) {
+      const err1 = Math.hypot(state.victim.x - r1.bx, state.victim.y - r1.by);
+      const in1 = err1 <= r1.rv;
+      const err2 = state.res2 ? Math.hypot(state.victim.x - state.res2.bx, state.victim.y - state.res2.by) : 0;
+      const in2 = state.res2 ? err2 <= state.res2.rv : true;
+      const ok = in1 && in2;
+      ver.className = `tt1-verify ${ok ? 'pass' : 'fail'}`;
+      ver.textContent = ok
+        ? `ĐẠT: Nạn nhân nằm TRONG vòng bao (lệch tâm ${err1.toFixed(1)} m ≤ R_vùng ${r1.rv.toFixed(1)} m)`
+        : `CẢNH BÁO: Nạn nhân nằm NGOÀI vòng bao (lệch ${err1.toFixed(1)} m > R_vùng ${r1.rv.toFixed(1)} m) — hãy tăng k`;
+    } else {
+      ver.className = 'tt1-verify blind';
+      ver.textContent = 'Đã khoanh vùng an toàn (nạn nhân đang ẩn). Bấm “Hiện nạn nhân thật” để đối chứng.';
+    }
+
+    let html = `
+      <div class="tt1-stat"><div class="k">RSSI Node 1</div><div class="v">${r1.rssi.toFixed(1)} dBm</div></div>
+      <div class="tt1-stat"><div class="k">Góc ăng-ten (θ)</div><div class="v">${r1.azDeg.toFixed(1)}°</div></div>
+      <div class="tt1-stat"><div class="k">Khoảng cách d = OB</div><div class="v">${r1.d.toFixed(1)} m</div></div>
+      <div class="tt1-stat"><div class="k">Cạnh kề OA</div><div class="v">${r1.oa.toFixed(1)} m</div></div>
+      <div class="tt1-stat"><div class="k">Sai số servo r</div><div class="v">${r1.r.toFixed(2)} m</div></div>
+      <div class="tt1-stat"><div class="k">Bù trễ k (tự nhập)</div><div class="v">${r1.k.toFixed(1)} m</div></div>
+      <div class="tt1-stat highlight"><div class="k">Bán kính R_vùng</div><div class="v">${r1.rv.toFixed(2)} m</div></div>
+      <div class="tt1-stat"><div class="k">Tâm B(x_B, y_B)</div><div class="v">${r1.bx.toFixed(0)}, ${r1.by.toFixed(0)}</div></div>
+      <div class="tt1-stat span2"><div class="k">Diện tích vòng bao Node 1 (π·R_vùng²)</div><div class="v">${r1.area.toFixed(0)} m² (${(r1.area / 1e4).toFixed(2)} ha)</div></div>
+    `;
+    if (state.res2) {
+      html += `
+        <div class="tt1-stat purple"><div class="k">Diện tích cắt giao</div><div class="v">${state.interArea.toFixed(0)} m²</div></div>
+        <div class="tt1-stat emerald"><div class="k">Thu hẹp vùng</div><div class="v">${state.reducePct.toFixed(1)}%</div></div>
+      `;
+    }
+    out.innerHTML = html;
+
+    const env = ENVS[state.envKey];
+    fbox.textContent = [
+      `[1] Quy đổi RSSI → d (${env.name}, n = ${env.n.toFixed(2)}):`,
+      `    d = 10^((${RSSI0} - (${r1.rssi.toFixed(2)})) / (10·${env.n.toFixed(2)})) = ${r1.d.toFixed(2)} m`,
+      `[2] Tam giác vuông OAB (∠OAB = 90°, α = 1°):`,
+      `    OA = d·cos(1°) = ${r1.oa.toFixed(2)} m`,
+      `    r  = d·sin(1°) = ${r1.r.toFixed(2)} m`,
+      `[3] Tổng bán kính vùng bao an toàn:`,
+      `    R_vùng = r + k = ${r1.r.toFixed(2)} + ${r1.k.toFixed(1)} = ${r1.rv.toFixed(2)} m`,
+      `[4] Phương trình đường tròn khoanh vùng:`,
+      `    (x - ${r1.bx.toFixed(1)})² + (y - ${r1.by.toFixed(1)})² ≤ ${r1.rv.toFixed(2)}²`
+    ].join('\n');
+  }
+
+  function updateViewRect() {
+    if (state.manualView) {
+      $('tt1ZoomLabel').value = `${Math.round((MAP_SIZE / (viewRect.maxX - viewRect.minX)) * 100)}%`;
+      return;
+    }
+    if (!state.zoom || !state.res1 || state.sweeping) {
+      viewRect = { minX: 0, maxX: MAP_SIZE, minY: 0, maxY: MAP_SIZE };
+    } else {
+      let minX = state.res1.bx - state.res1.rv * 1.65;
+      let maxX = state.res1.bx + state.res1.rv * 1.65;
+      let minY = state.res1.by - state.res1.rv * 1.65;
+      let maxY = state.res1.by + state.res1.rv * 1.65;
+      if (state.res2) {
+        minX = Math.min(minX, state.res2.bx - state.res2.rv * 1.35);
+        maxX = Math.max(maxX, state.res2.bx + state.res2.rv * 1.35);
+        minY = Math.min(minY, state.res2.by - state.res2.rv * 1.35);
+        maxY = Math.max(maxY, state.res2.by + state.res2.rv * 1.35);
+      }
+      if (state.revealVictim && state.victim) {
+        minX = Math.min(minX, state.victim.x - 30);
+        maxX = Math.max(maxX, state.victim.x + 30);
+        minY = Math.min(minY, state.victim.y - 30);
+        maxY = Math.max(maxY, state.victim.y + 30);
+      }
+      const cx = (minX + maxX) / 2;
+      const cy = (minY + maxY) / 2;
+      const span = clamp(Math.max(maxX - minX, maxY - minY), 160, MAP_SIZE);
+      viewRect = { minX: cx - span / 2, maxX: cx + span / 2, minY: cy - span / 2, maxY: cy + span / 2 };
+    }
+    $('tt1ZoomLabel').value = `${Math.round((MAP_SIZE / (viewRect.maxX - viewRect.minX)) * 100)}%`;
+  }
+
+  function getTransform(w, h) {
+    const pad = 34;
+    const spanX = viewRect.maxX - viewRect.minX;
+    const spanY = viewRect.maxY - viewRect.minY;
+    const sc = Math.min(Math.max(100, w - pad * 2) / spanX, Math.max(100, h - pad * 2) / spanY);
+    const cx = (viewRect.minX + viewRect.maxX) / 2;
+    const cy = (viewRect.minY + viewRect.maxY) / 2;
+    return {
+      scale: sc,
+      toCanvas: (x, y) => [w / 2 + (x - cx) * sc, h / 2 - (y - cy) * sc],
+      toMap: (px, py) => [cx + (px - w / 2) / sc, cy - (py - h / 2) / sc]
+    };
+  }
+
+  function sizeCanvas(canvas, ctx) {
+    const dpr = window.devicePixelRatio || 1;
+    const r = canvas.getBoundingClientRect();
+    const w = Math.round(r.width);
+    const h = Math.round(r.height);
+    if (w < 10 || h < 10) return null;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { w, h };
+  }
+
+  function haloText(ctx, text, x, y, color, pal, align = 'left') {
+    ctx.save();
+    ctx.font = '600 11px system-ui, -apple-system, "Segoe UI", sans-serif';
+    ctx.textAlign = align;
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = pal.halo;
+    ctx.strokeText(text, x, y);
+    ctx.fillStyle = color;
+    ctx.fillText(text, x, y);
+    ctx.restore();
+  }
+
+  function drawMap() {
+    if ($('tt1View').hidden) return;
+    updateViewRect();
+    const sz = sizeCanvas(mapCanvas, mapCtx);
+    if (!sz) return;
+    const { w, h } = sz;
+    const { scale: sc, toCanvas } = getTransform(w, h);
+    const pal = getPalette();
+    const ctx = mapCtx;
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const span = viewRect.maxX - viewRect.minX;
+    const step = span > 1800 ? 400 : span > 1000 ? 200 : span > 500 ? 100 : span > 220 ? 50 : span > 110 ? 25 : 10;
+    const startX = Math.floor((viewRect.minX - 200) / step) * step;
+    const endX = viewRect.maxX + 200;
+    const startY = Math.floor((viewRect.minY - 200) / step) * step;
+    const endY = viewRect.maxY + 200;
+
+    ctx.lineWidth = 1;
+    ctx.font = '10px ui-monospace, Consolas, monospace';
+    for (let gx = startX; gx <= endX; gx += step) {
+      const [px] = toCanvas(gx, 0);
+      if (px < -1 || px > w + 1) continue;
+      ctx.strokeStyle = gx % (step * 2) === 0 ? pal.gridMajor : pal.gridMinor;
+      ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke();
+      if (gx >= 0 && gx <= MAP_SIZE && px > 22 && px < w - 26) {
+        ctx.fillStyle = pal.tick;
+        ctx.fillText(`${gx}m`, px + 3, h - 8);
+      }
+    }
+    for (let gy = startY; gy <= endY; gy += step) {
+      const [, py] = toCanvas(0, gy);
+      if (py < -1 || py > h + 1) continue;
+      ctx.strokeStyle = gy % (step * 2) === 0 ? pal.gridMajor : pal.gridMinor;
+      ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(w, py); ctx.stroke();
+      if (gy >= 0 && gy <= MAP_SIZE && py > 14 && py < h - 46) {
+        ctx.fillStyle = pal.tick;
+        ctx.fillText(`${gy}m`, 6, py - 3);
+      }
+    }
+
+    const [bx0, by0] = toCanvas(0, MAP_SIZE);
+    ctx.strokeStyle = pal.border;
+    ctx.lineWidth = 1.25;
+    ctx.strokeRect(bx0, by0, MAP_SIZE * sc, MAP_SIZE * sc);
+
+    const [o1x, o1y] = toCanvas(state.node1.x, state.node1.y);
+
+    if (state.sweeping) {
+      const sRad = degToRad(state.sweepAngle);
+      const beamLen = 1400 * sc;
+      ctx.save();
+      ctx.fillStyle = pal.beamFill;
+      ctx.beginPath();
+      ctx.moveTo(o1x, o1y);
+      ctx.arc(o1x, o1y, beamLen, sRad - Math.PI / 2 - 0.18, sRad - Math.PI / 2 + 0.18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = pal.beamStroke;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(o1x, o1y);
+      ctx.lineTo(o1x + Math.sin(sRad) * beamLen, o1y - Math.cos(sRad) * beamLen);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (state.res1 && !state.sweeping) {
+      const r1 = state.res1;
+      const [b1x, b1y] = toCanvas(r1.bx, r1.by);
+      const [a1x, a1y] = toCanvas(r1.ax, r1.ay);
+
+      if (state.res2 && state.interArea > 0) {
+        const [b2x, b2y] = toCanvas(state.res2.bx, state.res2.by);
+        ctx.save();
+        ctx.beginPath(); ctx.arc(b1x, b1y, r1.rv * sc, 0, Math.PI * 2); ctx.clip();
+        ctx.beginPath(); ctx.arc(b2x, b2y, state.res2.rv * sc, 0, Math.PI * 2);
+        ctx.fillStyle = pal.intersectFill;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      drawZoneCircle(ctx, r1, toCanvas, sc, pal.zone1Stroke, pal.zone1Fill, 'B', pal);
+      if (state.res2) {
+        drawZoneCircle(ctx, state.res2, toCanvas, sc, pal.zone2Stroke, pal.zone2Fill, 'B₂', pal);
+      }
+
+      const nLen = Math.min(130 * sc, 62);
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = pal.northLine;
+      ctx.beginPath(); ctx.moveTo(o1x, o1y); ctx.lineTo(o1x, o1y - nLen); ctx.stroke();
+      ctx.setLineDash([]);
+      haloText(ctx, 'N 0°', o1x, o1y - nLen - 5, pal.tick, pal, 'center');
+
+      ctx.strokeStyle = pal.lineOA; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(o1x, o1y); ctx.lineTo(a1x, a1y); ctx.stroke();
+
+      ctx.strokeStyle = pal.lineOB; ctx.lineWidth = 1.4;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(o1x, o1y); ctx.lineTo(b1x, b1y); ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.strokeStyle = pal.errStroke; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(a1x, a1y); ctx.lineTo(b1x, b1y); ctx.stroke();
+
+      const abPx = Math.hypot(b1x - a1x, b1y - a1y);
+      if (abPx > 5) {
+        const sq = 7;
+        const ul = Math.hypot(o1x - a1x, o1y - a1y) || 1;
+        const vl = abPx || 1;
+        const ux = (o1x - a1x) / ul, uy = (o1y - a1y) / ul;
+        const vx = (b1x - a1x) / vl, vy = (b1y - a1y) / vl;
+        ctx.strokeStyle = pal.errStroke; ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(a1x + ux * sq, a1y + uy * sq);
+        ctx.lineTo(a1x + ux * sq + vx * sq, a1y + uy * sq + vy * sq);
+        ctx.lineTo(a1x + vx * sq, a1y + vy * sq);
+        ctx.stroke();
+      }
+      if (abPx > 28) {
+        haloText(ctx, 'A', a1x - 9, a1y - 4, pal.lineOA, pal, 'center');
+        haloText(ctx, `r=${r1.r.toFixed(1)}m`, (a1x + b1x) / 2, (a1y + b1y) / 2 - 6, pal.errStroke, pal, 'center');
+      }
+      ctx.restore();
+    }
+
+    if (state.victim && !state.revealVictim && state.victimFlashStart > 0) {
+      const elapsed = performance.now() - state.victimFlashStart;
+      if (elapsed < 650) {
+        const p = elapsed / 650;
+        const [vx, vy] = toCanvas(state.victim.x, state.victim.y);
+        ctx.save();
+        ctx.strokeStyle = `rgba(${pal.flashRgb}, ${1 - p})`;
+        ctx.fillStyle = `rgba(${pal.flashRgb}, ${(1 - p) * 0.42})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(vx, vy, 5 + p * 28, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(vx, vy, 5 * (1 - p * 0.5), 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    if (state.victim && state.revealVictim) {
+      const [vx, vy] = toCanvas(state.victim.x, state.victim.y);
+      if (state.res1 && !state.sweeping) {
+        const [b1x, b1y] = toCanvas(state.res1.bx, state.res1.by);
+        const err = Math.hypot(state.victim.x - state.res1.bx, state.victim.y - state.res1.by);
+        ctx.save();
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = err <= state.res1.rv ? pal.errPass : pal.errFail;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(b1x, b1y); ctx.lineTo(vx, vy); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.fillStyle = pal.victimGlow;
+      ctx.beginPath(); ctx.arc(vx, vy, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = pal.victim;
+      ctx.beginPath(); ctx.arc(vx, vy, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = pal.victimRing; ctx.lineWidth = 1.6; ctx.stroke();
+      haloText(ctx, `Nạn nhân (${Math.round(state.victim.x)}, ${Math.round(state.victim.y)})`, vx + 10, vy - 8, pal.victimText, pal);
+    }
+
+    drawNodeIcon(ctx, [o1x, o1y], pal.node1, `O (${Math.round(state.node1.x)}, ${Math.round(state.node1.y)})`, pal);
+    if (state.useNode2) {
+      drawNodeIcon(ctx, toCanvas(state.node2.x, state.node2.y), pal.node2, 'Node 2', pal);
+    }
+
+    drawCompass(ctx, w - 32, 34, pal);
+    drawScaleBar(ctx, w - 135, h - 24, sc, pal);
+  }
+
+  function drawZoneCircle(ctx, res, toCanvas, sc, stroke, fill, label, pal) {
+    const [bx, by] = toCanvas(res.bx, res.by);
+    const rvPx = Math.max(2, res.rv * sc);
+    const rPx = Math.max(1.5, res.r * sc);
+
+    ctx.beginPath(); ctx.arc(bx, by, rvPx, 0, Math.PI * 2);
+    ctx.fillStyle = fill; ctx.fill();
+    ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke();
+
+    if (rPx > 3) {
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = pal.errDash;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(bx, by, rPx, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.fillStyle = stroke;
+    ctx.beginPath(); ctx.arc(bx, by, 3.8, 0, Math.PI * 2); ctx.fill();
+    haloText(ctx, `${label} (R=${res.rv.toFixed(1)}m)`, bx + 8, by + 4, pal.text, pal);
+  }
+
+  function drawNodeIcon(ctx, pt, color, label, pal) {
+    const [x, y] = pt;
+    ctx.save();
+    ctx.fillStyle = color; ctx.strokeStyle = pal.iconBorder; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(x, y - 9); ctx.lineTo(x + 8, y + 6); ctx.lineTo(x - 8, y + 6); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    haloText(ctx, label, x + 10, y + 4, color, pal);
+    ctx.restore();
+  }
+
+  function drawCompass(ctx, cx, cy, pal) {
+    ctx.save();
+    ctx.fillStyle = pal.compassBg; ctx.strokeStyle = pal.compassStroke; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, 19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = pal.compassNorth;
+    ctx.beginPath(); ctx.moveTo(cx, cy - 11); ctx.lineTo(cx + 3.8, cy); ctx.lineTo(cx - 3.8, cy); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = pal.compassSouth;
+    ctx.beginPath(); ctx.moveTo(cx, cy + 11); ctx.lineTo(cx + 3.8, cy); ctx.lineTo(cx - 3.8, cy); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = pal.text; ctx.font = 'bold 9px system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('N', cx, cy - 13);
+    ctx.restore();
+  }
+
+  function drawScaleBar(ctx, x, y, sc, pal) {
+    const opts = [10, 25, 50, 100, 200, 500];
+    let m = 200;
+    for (const cand of opts) {
+      if (cand * sc >= 42 && cand * sc <= 115) { m = cand; break; }
+    }
+    const px = m * sc;
+    const xStart = Math.min(x, mapCanvas.getBoundingClientRect().width - px - 14);
+    ctx.save();
+    ctx.strokeStyle = pal.scaleBar; ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(xStart, y); ctx.lineTo(xStart + px, y);
+    ctx.moveTo(xStart, y - 4); ctx.lineTo(xStart, y + 4);
+    ctx.moveTo(xStart + px, y - 4); ctx.lineTo(xStart + px, y + 4);
+    ctx.stroke();
+    ctx.fillStyle = pal.scaleBar; ctx.font = '10px ui-monospace, Consolas, monospace'; ctx.textAlign = 'center';
+    ctx.fillText(`${m} m`, xStart + px / 2, y - 6);
+    ctx.restore();
+  }
+
+  function drawPolar() {
+    if ($('tt1View').hidden) return;
+    const sz = sizeCanvas(polarCanvas, polarCtx);
+    if (!sz) return;
+    const { w, h } = sz;
+    const pal = getPalette();
+    const ctx = polarCtx;
+    const cx = w / 2, cy = h / 2 + 2;
+    const rad = Math.min(w, h) * 0.37;
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = pal.polarGrid; ctx.lineWidth = 1;
+    [0.33, 0.66, 1].forEach(f => {
+      ctx.beginPath(); ctx.arc(cx, cy, rad * f, 0, Math.PI * 2); ctx.stroke();
+    });
+    ctx.beginPath(); ctx.moveTo(cx - rad, cy); ctx.lineTo(cx + rad, cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy - rad); ctx.lineTo(cx, cy + rad); ctx.stroke();
+
+    ctx.fillStyle = pal.tick; ctx.font = '600 9.5px ui-monospace, Consolas, monospace'; ctx.textAlign = 'center';
+    ctx.fillText('0° (Bắc)', cx, cy - rad - 6);
+    ctx.fillText('180°', cx, cy + rad + 12);
+    ctx.textAlign = 'left'; ctx.fillText('90°', cx + rad + 5, cy + 3);
+    ctx.textAlign = 'right'; ctx.fillText('270°', cx - rad - 5, cy + 3);
+
+    if (state.polarData.length) {
+      const maxAngle = state.sweeping ? Math.min(360, state.sweepProgress * 460) : 360;
+      const visPts = state.polarData.filter(p => p.angle <= maxAngle);
+      if (visPts.length > 1) {
+        ctx.beginPath();
+        visPts.forEach((p, i) => {
+          const a = degToRad(p.angle) - Math.PI / 2;
+          const px = cx + Math.cos(a) * rad * p.gain;
+          const py = cy + Math.sin(a) * rad * p.gain;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        if (!state.sweeping) {
+          ctx.closePath();
+          ctx.fillStyle = pal.polarFill;
+          ctx.fill();
+        }
+        ctx.strokeStyle = pal.polarCurve; ctx.lineWidth = 1.6; ctx.stroke();
+      }
+      const sA = degToRad(state.sweepAngle) - Math.PI / 2;
+      ctx.strokeStyle = state.sweeping ? pal.polarSweep : pal.polarPeak; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(sA) * rad, cy + Math.sin(sA) * rad);
+      ctx.stroke();
+    }
+  }
+
+  /* ===== FREE PAN & ZOOM (WITHOUT BREAKING SINGLE-CLICK PINNING) ===== */
+  let drag = null;
+
+  mapCanvas.addEventListener('pointerdown', e => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    const r = mapCanvas.getBoundingClientRect();
+    drag = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      startRect: { ...viewRect },
+      moved: false,
+      scale: getTransform(r.width, r.height).scale
+    };
+    mapCanvas.setPointerCapture(e.pointerId);
+  });
+
+  mapCanvas.addEventListener('pointermove', e => {
+    const r = mapCanvas.getBoundingClientRect();
+    const { toMap } = getTransform(r.width, r.height);
+    const [mx, my] = toMap(e.clientX - r.left, e.clientY - r.top);
+    $('mapTooltip').textContent = `x=${Math.round(clamp(mx, 0, MAP_SIZE))} m, y=${Math.round(clamp(my, 0, MAP_SIZE))} m`;
+
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+    if (!drag.moved && Math.hypot(dx, dy) > 5) {
+      drag.moved = true;
+      mapCanvas.classList.add('grabbing');
+    }
+    if (drag.moved) {
+      state.manualView = true;
+      const worldDx = -dx / drag.scale;
+      const worldDy = dy / drag.scale;
+      viewRect = {
+        minX: drag.startRect.minX + worldDx,
+        maxX: drag.startRect.maxX + worldDx,
+        minY: drag.startRect.minY + worldDy,
+        maxY: drag.startRect.maxY + worldDy
+      };
+      drawMap();
+    }
+  });
+
+  function endDrag(e) {
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    const wasMoved = drag.moved;
+    drag = null;
+    mapCanvas.classList.remove('grabbing');
+    if (e.type === 'pointerup' && !wasMoved) {
+      const r = mapCanvas.getBoundingClientRect();
+      const { toMap } = getTransform(r.width, r.height);
+      const [mx, my] = toMap(e.clientX - r.left, e.clientY - r.top);
+      const pt = { x: clamp(mx, 0, MAP_SIZE), y: clamp(my, 0, MAP_SIZE) };
+      if (state.tool === 'victim') {
+        placeVictim(pt);
+      } else if (state.tool === 'node1') {
+        state.node1 = pt;
+        syncControls();
+        clearScanResults();
+        addLog(`Đã đổi trạm O tới (${Math.round(pt.x)}, ${Math.round(pt.y)}).`);
+      } else if (state.tool === 'node2') {
+        state.node2 = pt;
+        state.useNode2 = true;
+        $('node2Toggle').checked = true;
+        drawMap();
+        addLog(`Đã đặt Node 2 tại (${Math.round(pt.x)}, ${Math.round(pt.y)}).`);
+      }
+    }
+  }
+  mapCanvas.addEventListener('pointerup', endDrag);
+  mapCanvas.addEventListener('pointercancel', endDrag);
+
+  function zoomByFactor(factor, clientX, clientY) {
+    const r = mapCanvas.getBoundingClientRect();
+    const { toMap } = getTransform(r.width, r.height);
+    const fx = clientX !== undefined ? clientX - r.left : r.width / 2;
+    const fy = clientY !== undefined ? clientY - r.top : r.height / 2;
+    const [wx, wy] = toMap(fx, fy);
+
+    const curSpan = viewRect.maxX - viewRect.minX;
+    const nextSpan = clamp(curSpan * factor, 80, MAP_SIZE * 1.6);
+    const ratio = nextSpan / curSpan;
+
+    state.manualView = true;
+    viewRect = {
+      minX: wx - (wx - viewRect.minX) * ratio,
+      maxX: wx + (viewRect.maxX - wx) * ratio,
+      minY: wy - (wy - viewRect.minY) * ratio,
+      maxY: wy + (viewRect.maxY - wy) * ratio
+    };
+    drawMap();
+  }
+
+  mapCanvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    const factor = e.deltaY > 0 ? 1.18 : 0.85;
+    zoomByFactor(factor, e.clientX, e.clientY);
+  }, { passive: false });
+
+  $('tt1MapZoomIn').addEventListener('click', () => zoomByFactor(0.75));
+  $('tt1MapZoomOut').addEventListener('click', () => zoomByFactor(1.33));
+  $('tt1MapReset').addEventListener('click', () => {
+    state.zoom = false;
+    state.manualView = false;
+    syncControls();
+    drawMap();
+  });
+
+  function resetAll() {
+    state.victim = null;
+    state.cycle = 1;
+    state.victimFlashStart = 0;
+    state.manualView = false;
+    clearScanResults();
+    addLog('Đã đặt lại bài test. Mời chọn vị trí nạn nhân mới.');
+  }
+
+  function exportJson() {
+    if (!state.res1 || state.sweeping) return;
+    const payload = {
+      gps_status: 'NO_GPS',
+      cycle: state.cycle,
+      env: state.envKey,
+      station_O: state.node1,
+      k_input_m: state.kValue,
+      result_node1: state.res1,
+      result_node2: state.res2,
+      intersection_area_m2: Number(state.interArea.toFixed(2)),
+      reduction_pct: Number(state.reducePct.toFixed(2))
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `tt1_blindtest_cycle${state.cycle}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    addLog('Đã xuất kết quả ra file JSON.');
+  }
+
+  $('toolVictimBtn').addEventListener('click', () => setTool('victim'));
+  $('toolNode1Btn').addEventListener('click', () => setTool('node1'));
+  $('toolNode2Btn').addEventListener('click', () => setTool('node2'));
+
+  ['node1X', 'node1Y'].forEach(id => {
+    $(id).addEventListener('change', () => {
+      state.node1.x = clamp(Number($('node1X').value) || 0, 0, MAP_SIZE);
+      state.node1.y = clamp(Number($('node1Y').value) || 0, 0, MAP_SIZE);
+      clearScanResults();
+      addLog(`Đã nhập tọa độ O(${Math.round(state.node1.x)}, ${Math.round(state.node1.y)}).`);
+    });
+  });
+
+  $('kInput').addEventListener('input', e => {
+    const val = Math.max(0, Number(e.target.value));
+    state.kValue = Number.isFinite(val) ? val : 0;
+    reapplyK();
+  });
+
+  $('suggestKBtn').addEventListener('click', () => {
+    state.kValue = ENVS[state.envKey].suggestK;
+    $('kInput').value = state.kValue;
+    reapplyK();
+    addLog(`Điền gợi ý k=${state.kValue} m cho địa hình ${ENVS[state.envKey].name}.`);
+  });
+
+  $('envSelect').addEventListener('change', e => {
+    state.envKey = e.target.value;
+    addLog(`Đổi môi trường sóng: ${ENVS[state.envKey].name} (giữ nguyên k=${state.kValue} m).`);
+    if (state.res1) clearScanResults();
+  });
+
+  $('scanBtn').addEventListener('click', startScan);
+  $('revealBtn').addEventListener('click', () => {
+    if (!state.victim || !state.res1) return;
+    state.revealVictim = !state.revealVictim;
+    syncControls();
+    updatePanels();
+    drawMap();
+  });
+
+  $('resetBtn').addEventListener('click', resetAll);
+  $('tt1TopReset').addEventListener('click', resetAll);
+  $('exportBtn').addEventListener('click', exportJson);
+  $('tt1TopExport').addEventListener('click', exportJson);
+
+  $('zoomToggle').addEventListener('change', e => {
+    state.zoom = e.target.checked;
+    state.manualView = false;
+    syncControls();
+    drawMap();
+  });
+
+  $('zoomQuickBtn').addEventListener('click', () => {
+    state.zoom = !state.zoom;
+    state.manualView = false;
+    syncControls();
+    drawMap();
+  });
+
+  $('node2Toggle').addEventListener('change', e => {
+    state.useNode2 = e.target.checked;
+    drawMap();
+  });
+
+  $('nextCycleBtn').addEventListener('click', () => {
+    state.cycle += 1;
+    syncControls();
+    if (state.victim) startScan();
+  });
+
+  const tt1RO = new ResizeObserver(() => {
+    if (!$('tt1View').hidden) { drawMap(); drawPolar(); }
+  });
+  tt1RO.observe($('tt1MapWrap'));
+  tt1RO.observe(polarCanvas);
+  window.addEventListener('resize', () => { drawMap(); drawPolar(); });
+
+  window.__tt1 = {
+    onShow() {
+      requestAnimationFrame(() => { drawMap(); drawPolar(); });
+    },
+    redraw() {
+      drawMap();
+      drawPolar();
+    }
+  };
+
+  setTool('victim');
+  syncControls();
+  updatePanels();
+  addLog('Sẵn sàng: nhập O, nhập k, bấm chọn nạn nhân (sẽ tự ẩn) rồi bấm Quét.');
+})();
+
+schedule();
+
+/* Phù Đổng AI: backend-first, with a local safety-oriented knowledge fallback. */
+(function initCitizenChat() {
+  const API = 'http://127.0.0.1:8000/api/v1/ai';
+  const FALLBACK_WELCOME = 'Chào bạn, tôi là Phù Đổng AI, tôi có thể giúp gì cho bạn?';
+  const $chat = id => document.getElementById(id);
+  const panel = $chat('chatPanel'), launcher = $chat('chatLauncher');
+  const messages = $chat('chatMessages'), input = $chat('chatInput');
+  let online = false, welcomeLoaded = false, busy = false;
+
+  function setStatus(isOnline) {
+    online = isOnline;
+    const status = $chat('chatStatus');
+    status.textContent = isOnline ? 'Online API' : 'Offline KB';
+    status.classList.toggle('online', isOnline);
+  }
+  function addMessage(text, role, source) {
+    const bubble = document.createElement('div');
+    bubble.className = `chat-message ${role}`;
+    bubble.textContent = String(text || '');
+    if (source) {
+      const label = document.createElement('span');
+      label.className = 'chat-source';
+      label.textContent = source;
+      bubble.append(label);
+    }
+    messages.append(bubble);
+    messages.scrollTop = messages.scrollHeight;
+  }
+  function localAnswer(message) {
+    const q = normalize(message);
+    if (/ban la ai|phu dong|tac gia/.test(q))
+      return 'Tôi là Phù Đổng AI, trợ lý hỏi đáp của dự án RESCUEMAP & SOS BEACON. Dự án do Đoàn Nhân Thịnh và Võ Ngọc Hân, học sinh THPT số 1 Đức Phổ, thực hiện.';
+    if (/4 diem nghen|bon diem nghen|diem nghen/.test(q))
+      return 'Bốn nhóm vấn đề dự án hướng tới hỗ trợ: mất điện hoặc mất sóng; mất GPS (NO_GPS) khiến tìm kiếm kéo dài; thiếu cảnh báo sạt lở tại chỗ; và nguy cơ chồng chéo nếu quản lý quân số nội bộ.';
+    if (/tt1|tt2|thuat toan/.test(q))
+      return 'TT1 hỗ trợ tìm kiếm khi mất GPS bằng vòng vùng an toàn và giao miền, không tạo tọa độ giả. TT2 ước lượng nguy cơ sạt lở Zero-Sensor từ địa hình, đất, thảm phủ và mưa. Cả hai chỉ hỗ trợ đánh giá, con người quyết định.';
+    if (/vong lap|4 tang|bon tang/.test(q))
+      return 'Vòng lặp 4 tầng: (1) tiếp nhận qua HTTP, SMS hoặc LoRa; TT1 hỗ trợ NO_GPS. (2) backend khử trùng client_event_id và TT2 đánh giá nguy cơ. (3) cán bộ xác minh, duyệt và phát cảnh báo. (4) chuyển tiếp Cấp 3’ và cập nhật 4 mốc xử lý.';
+    if (/phan cung|phan mem|thiet bi|beacon/.test(q))
+      return 'Phần mềm gồm ứng dụng Android, backend FastAPI/PostgreSQL và giao diện Web/PC. Phần cứng gồm SOS Beacon, Relay Node, LoRa Gateway và Rescue Field Terminal; thiết bị vô tuyến hỗ trợ liên lạc khi mạng di động không sẵn có.';
+    if (/so khan cap|112|113|114|115/.test(q))
+      return 'Tại Việt Nam: 112 cứu nạn khẩn cấp; 113 công an; 114 cứu hỏa và cứu nạn cứu hộ; 115 cấp cứu y tế. Nếu nguy hiểm tức thời, hãy gọi đầu số phù hợp. Phù Đổng AI không tư vấn y tế hoặc sơ cứu chuyên sâu.';
+    return 'Tôi có thể giải thích dự án RESCUEMAP & SOS BEACON, vòng lặp vận hành 4 tầng, phân cấp Cấp 1–2–3–3’, TT1/TT2 và phần cứng/phần mềm. Tôi không tư vấn y tế hoặc sơ cứu chuyên sâu; trường hợp cần cấp cứu hãy gọi 115 hoặc 112.';
+  }
+  async function request(url, options = {}) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 9000);
+    try { return await fetch(url, { ...options, signal: controller.signal }); }
+    finally { clearTimeout(timer); }
+  }
+  async function loadWelcome() {
+    if (welcomeLoaded) return;
+    welcomeLoaded = true;
+    try {
+      const response = await request(`${API}/welcome`);
+      if (!response.ok) throw new Error('welcome');
+      const data = await response.json();
+      setStatus(true);
+      addMessage(data.message || data.welcome || data.welcome_message || data.answer || FALLBACK_WELCOME, 'assistant');
+    } catch {
+      setStatus(false);
+      addMessage(FALLBACK_WELCOME, 'assistant', 'offline_fallback');
+    }
+  }
+  async function send(text) {
+    const message = text.trim();
+    if (!message || busy) return;
+    addMessage(message, 'user');
+    input.value = '';
+    input.style.height = '';
+    busy = true;
+    $chat('chatSend').disabled = true;
+    try {
+      const response = await request(`${API}/citizen-chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+        body: JSON.stringify({ message })
+      });
+      if (!response.ok) throw new Error('chat');
+      const data = await response.json();
+      if (typeof data.answer !== 'string') throw new Error('answer');
+      setStatus(true);
+      addMessage(data.answer, 'assistant', data.source || 'cloud_api');
+    } catch {
+      setStatus(false);
+      addMessage(localAnswer(message), 'assistant', 'offline_fallback');
+    } finally {
+      busy = false;
+      $chat('chatSend').disabled = false;
+    }
+  }
+  function openChat() {
+    panel.hidden = false;
+    launcher.hidden = true;
+    launcher.setAttribute('aria-expanded', 'true');
+    loadWelcome();
+  }
+  function closeChat() {
+    panel.hidden = true;
+    launcher.hidden = false;
+    launcher.setAttribute('aria-expanded', 'false');
+    launcher.focus();
+  }
+  launcher.addEventListener('click', openChat);
+  $chat('chatClose').addEventListener('click', closeChat);
+  $chat('chatMinimize').addEventListener('click', closeChat);
+  $chat('chatForm').addEventListener('submit', event => {
+    event.preventDefault();
+    send(input.value);
+  });
+  input.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      $chat('chatForm').requestSubmit();
+    }
+  });
+  input.addEventListener('input', () => {
+    input.style.height = 'auto';
+    input.style.height = `${Math.min(input.scrollHeight, 112)}px`;
+  });
+  document.querySelectorAll('.chat-chip').forEach(chip => chip.addEventListener('click', () => send(chip.textContent)));
+  const keepComposerVisible = () => {
+    if (!panel.hidden && document.activeElement === input) input.scrollIntoView({ block: 'nearest' });
+  };
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', keepComposerVisible);
+})();
 </script>
 </body>
 </html>
